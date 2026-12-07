@@ -1,0 +1,986 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #f3e8ff, #fce7f3);
+    color: #243047;
+}
+
+header {
+    padding: 22px 25px;
+    color: white;
+    background: linear-gradient(100deg, #6d28d9, #2563eb, #0d9488);
+}
+
+header h1 { margin: 0 0 7px; }
+header p { margin: 0 0 8px; }
+
+.layout { display: flex; min-height: 84vh; }
+
+nav {
+    width: 245px;
+    flex-shrink: 0;
+    padding: 16px;
+    background: #ffffffdd;
+}
+
+nav h3 { color: #6d28d9; }
+
+nav button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border: 0;
+    border-radius: 9px;
+    color: white;
+    background: linear-gradient(100deg, #7c3aed, #3b82f6);
+    text-align: left;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+nav button:hover,
+nav button.active {
+    background: linear-gradient(100deg, #f59e0b, #f97316);
+}
+
+main { flex: 1; padding: 24px; min-width: 0; }
+
+.page {
+    display: none;
+    background: white;
+    padding: 23px;
+    border: 1px solid #ddd6fe;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px #4338ca12;
+}
+
+.page.active { display: block; }
+h2 { color: #6d28d9; margin-top: 0; }
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 14px;
+    border: 1px solid #c4b5fd;
+    border-radius: 7px;
+    font: inherit;
+}
+
+textarea { min-height: 95px; }
+label { font-weight: bold; }
+
+.btn {
+    background: linear-gradient(100deg, #7c3aed, #2563eb);
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.btn:hover { filter: brightness(1.08); }
+.success { background: #059669; }
+.danger { background: #dc2626; }
+.warning { background: #d97706; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    background: white;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+th {
+    background: linear-gradient(90deg, #6d28d9, #2563eb);
+    color: white;
+}
+
+tr:nth-child(even) { background: #f5f3ff; }
+.table-wrap { overflow-x: auto; }
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.stat {
+    padding: 18px;
+    border-radius: 10px;
+    color: white;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+}
+
+.stat:nth-child(2) { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+.stat:nth-child(3) { background: linear-gradient(135deg, #059669, #34d399); }
+.stat:nth-child(4) { background: linear-gradient(135deg, #db2777, #fb7185); }
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+.notice, .message {
+    padding: 12px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 7px;
+    margin: 10px 0;
+}
+
+.error { background: #fee2e2; color: #991b1b; }
+.muted { color: #64748b; font-size: 14px; }
+footer { background: #172554; color: white; text-align: center; padding: 15px; }
+[hidden] { display: none !important; }
+
+@media(max-width:760px) {
+    .layout { display: block; }
+    nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+    }
+    nav h3 { grid-column: 1 / -1; }
+    nav button { margin: 0; }
+    main { padding: 12px; }
+    header h1 { font-size: 22px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Library Management System</h1>
+    <p>Read • Learn • Grow</p>
+    <div id="session">Welcome, Guest</div>
+</header>
+
+<div class="layout">
+
+<nav id="menu">
+    <h3>📌 Navigation</h3>
+    <button class="active" data-page="dashboard">🏠 Dashboard</button>
+    <button data-page="login">👤 Student Login</button>
+    <button data-page="register">📝 Student Registration</button>
+    <button data-page="adminLogin">🔐 Admin Login</button>
+    <button data-page="books">📚 Search Books</button>
+    <button data-page="history">📖 Borrow History</button>
+    <button data-page="materials">📘 Study Materials</button>
+    <button data-page="manage">⚙️ Manage Books</button>
+    <button data-page="fine">💰 Fine Calculator</button>
+    <button data-page="fineReport" id="fineReportMenu" hidden>🧾 Student Fine Report</button>
+    <button data-page="contact">✉️ Contact Us</button>
+    <button data-page="messages" id="messageMenu" hidden>📨 Messages</button>
+    <button data-page="profile" id="profileMenu" hidden>🔑 Change Password</button>
+    <button id="logout" hidden>🚪 Logout</button>
+</nav>
+
+<main>
+
+<section class="page active" id="dashboard">
+    <h2>Welcome to Our Library!</h2>
+    <p>Manage books, borrowing records and study materials.</p>
+
+    <div class="cards">
+        <div class="stat">Total Books<strong id="totalBooks">0</strong></div>
+        <div class="stat">Available Books<strong id="availableBooks">0</strong></div>
+        <div class="stat">Active Loans<strong id="activeLoans">0</strong></div>
+        <div class="stat">Students<strong id="studentCount">0</strong></div>
+    </div>
+
+    <h3>Book Catalogue</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Book</th><th>Author</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dashboardBooks"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page" id="login">
+    <h2>👤 Student Login</h2>
+    <p>Log in with your student username and password.</p>
+    <form id="studentLogin">
+        <label>Username</label>
+        <input name="username" required>
+        <label>Password</label>
+        <input name="password" type="password" required>
+        <button class="btn">Student Login</button>
+    </form>
+</section>
+
+<section class="page" id="register">
+    <h2>📝 Student Registration</h2>
+    <form id="registration">
+        <label>Full Name</label>
+        <input name="name" required>
+        <label>Email</label>
+        <input name="email" type="email" required>
+        <label>Username</label>
+        <input name="username" required>
+        <label>Password (minimum 6 characters)</label>
+        <input name="password" type="password" minlength="6" required>
+        <button class="btn success">Register</button>
+    </form>
+</section>
+
+<section class="page" id="adminLogin">
+    <h2>🔐 Admin Login</h2>
+    <p>Administrator access is separate from student access.</p>
+    <form id="administratorLogin">
+        <label>Admin Username</label>
+        <input name="username" required>
+        <label>Admin Password</label>
+        <input name="password" type="password" required>
+        <button class="btn">Admin Login</button>
+    </form>
+    <p class="muted">Demo credentials: username <b>admin</b>, password <b>Admin@123</b>.</p>
+</section>
+
+<section class="page" id="books">
+    <h2>📚 Search Books</h2>
+    <input id="search" placeholder="Search by title or author...">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Book</th><th>Author</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="bookTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page" id="history">
+    <h2>📖 Borrowing History</h2>
+    <p id="historyInfo" class="muted">Log in as a student to view your history.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Book</th><th>Issue Date</th><th>Due Date</th>
+                    <th>Return Date</th><th>Fine</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page" id="materials">
+    <h2>📘 Study Materials</h2>
+
+    <div id="materialAdmin" hidden>
+        <h3>Add Study Material (Admin)</h3>
+        <form id="materialForm">
+            <label>Title</label>
+            <input name="title" required>
+
+            <label>Year</label>
+            <select name="year">
+                <option>First Year</option>
+                <option>Second Year</option>
+                <option>Third Year</option>
+                <option>Fourth Year</option>
+            </select>
+
+            <label>Semester</label>
+            <select name="semester">
+                <option>Semester 1</option><option>Semester 2</option>
+                <option>Semester 3</option><option>Semester 4</option>
+                <option>Semester 5</option><option>Semester 6</option>
+                <option>Semester 7</option><option>Semester 8</option>
+            </select>
+
+            <label>Material URL</label>
+            <input name="url" type="url" required>
+            <button class="btn">Add Material</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Title</th><th>Year</th><th>Semester</th><th>Link</th></tr>
+            </thead>
+            <tbody id="materialTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page" id="manage">
+    <h2>⚙️ Manage Books</h2>
+    <div id="locked" class="notice">Admin login is required to manage books.</div>
+
+    <div id="adminBooks" hidden>
+        <form id="addBook">
+            <label>Book Title</label>
+            <input name="title" required>
+            <label>Author</label>
+            <input name="author" required>
+            <button class="btn success">Add Book</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Book</th><th>Author</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="manageTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="page" id="fine">
+    <h2>💰 Fine Calculator</h2>
+    <label>Overdue Days</label>
+    <input id="days" type="number" min="0" value="0">
+    <p>Fine per day: ₹5</p>
+    <h3>Total Fine: ₹<span id="amount">0</span></h3>
+    <button class="btn" id="calculate">Calculate Fine</button>
+</section>
+
+<section class="page" id="fineReport">
+    <h2>🧾 Admin Fine & Return Report</h2>
+    <p>View each student's book status, due date, return date, calculated fine and payment status.</p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Book Status</th>
+                    <th>Fine (₹)</th>
+                    <th>Payment Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="fineReportTable"></tbody>
+        </table>
+    </div>
+
+    <p class="muted">Mark a fine as paid only after the payment has actually been received.</p>
+</section>
+
+<section class="page" id="contact">
+    <h2>✉️ Contact Us</h2>
+    <form id="contactForm">
+        <label>Name</label>
+        <input name="name" required>
+        <label>Email</label>
+        <input name="email" type="email" required>
+        <label>Subject</label>
+        <input name="subject" required>
+        <label>Message</label>
+        <textarea name="message" required></textarea>
+        <button class="btn">Send Message</button>
+    </form>
+</section>
+
+<section class="page" id="messages">
+    <h2>📨 Contact Messages</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th></tr>
+            </thead>
+            <tbody id="messagesTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page" id="profile">
+    <h2>🔑 Change Password</h2>
+    <form id="changePassword">
+        <label>Current Password</label>
+        <input name="old" type="password" required>
+        <label>New Password</label>
+        <input name="next" type="password" minlength="6" required>
+        <button class="btn">Change Password</button>
+    </form>
+</section>
+
+</main>
+</div>
+
+<footer>© 2026 Library Management System</footer>
+
+<script>
+const KEY = "libraryData";
+const SESSION = "libraryUser";
+const $ = id => document.getElementById(id);
+const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const today = () => new Date().toISOString().slice(0, 10);
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+}[ch]));
+
+function initialData() {
+    return {
+        users: [{
+            id: "admin0",
+            name: "Administrator",
+            email: "admin@library.local",
+            username: "admin",
+            password: "Admin@123",
+            role: "admin"
+        }],
+        books: [
+            {id: makeId(), title: "Python Programming", author: "Guido van Rossum", status: "Available"},
+            {id: makeId(), title: "Computer Networks", author: "Andrew Tanenbaum", status: "Available"},
+            {id: makeId(), title: "Database Systems", author: "Ramez Elmasri", status: "Issued"},
+            {id: makeId(), title: "Artificial Intelligence", author: "Stuart Russell", status: "Available"},
+            {id: makeId(), title: "Web Development", author: "Jon Duckett", status: "Available"}
+        ],
+        loans: [],
+        materials: [],
+        messages: []
+    };
+}
+
+let db;
+
+try {
+    db = JSON.parse(localStorage.getItem(KEY));
+    if (!db || !db.users || !db.books) db = initialData();
+} catch (error) {
+    db = initialData();
+}
+
+if (!db.loans) db.loans = [];
+if (!db.materials) db.materials = [];
+if (!db.messages) db.messages = [];
+
+db.loans.forEach(loan => {
+    if (loan.paid === undefined) loan.paid = false;
+});
+
+function save() {
+    localStorage.setItem(KEY, JSON.stringify(db));
+}
+
+function user() {
+    return db.users.find(item => item.id === sessionStorage.getItem(SESSION)) || null;
+}
+
+function admin() {
+    return user()?.role === "admin";
+}
+
+function notice(message) {
+    alert(message);
+}
+
+function addDays(date, days) {
+    const result = new Date(date + "T12:00:00");
+    result.setDate(result.getDate() + days);
+    return result.toISOString().slice(0, 10);
+}
+
+function fine(loan) {
+    const end = loan.returnDate || today();
+
+    const overdueDays = Math.max(
+        0,
+        Math.floor(
+            (new Date(end + "T12:00:00") -
+             new Date(loan.dueDate + "T12:00:00")) / 86400000
+        )
+    );
+
+    return overdueDays * 5;
+}
+
+function go(page) {
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.toggle("active", section.id === page);
+    });
+
+    document.querySelectorAll("#menu button[data-page]").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    render();
+}
+
+$("menu").addEventListener("click", event => {
+    const button = event.target.closest("button[data-page]");
+    if (button) go(button.dataset.page);
+});
+
+function render() {
+    const currentUser = user();
+
+    $("session").textContent = currentUser
+        ? `Signed in: ${currentUser.name} (${currentUser.role})`
+        : "Welcome, Guest";
+
+    $("logout").hidden = !currentUser;
+    $("profileMenu").hidden = !currentUser;
+    $("messageMenu").hidden = !admin();
+    $("fineReportMenu").hidden = !admin();
+    $("materialAdmin").hidden = !admin();
+    $("locked").hidden = admin();
+    $("adminBooks").hidden = !admin();
+
+    $("totalBooks").textContent = db.books.length;
+
+    $("availableBooks").textContent =
+        db.books.filter(book => book.status === "Available").length;
+
+    $("activeLoans").textContent =
+        db.loans.filter(loan => !loan.returnDate).length;
+
+    $("studentCount").textContent =
+        db.users.filter(item => item.role === "student").length;
+
+    $("dashboardBooks").innerHTML = db.books.slice(0, 5).map(book =>
+        `<tr>
+            <td>${esc(book.title)}</td>
+            <td>${esc(book.author)}</td>
+            <td>${esc(book.status)}</td>
+        </tr>`
+    ).join("") || "<tr><td colspan='3'>No books available.</td></tr>";
+
+    const query = $("search").value.toLowerCase();
+
+    $("bookTable").innerHTML = db.books.filter(book =>
+        (book.title + " " + book.author).toLowerCase().includes(query)
+    ).map(book => {
+        let action = "—";
+
+        if (book.status === "Available" && currentUser?.role === "student") {
+            action = `<button class="btn" data-borrow="${esc(book.id)}">Borrow</button>`;
+        } else if (book.status === "Available" && !currentUser) {
+            action = "Login to borrow";
+        }
+
+        return `<tr>
+            <td>${esc(book.title)}</td>
+            <td>${esc(book.author)}</td>
+            <td>${esc(book.status)}</td>
+            <td>${action}</td>
+        </tr>`;
+    }).join("") || "<tr><td colspan='4'>No matching books.</td></tr>";
+
+    const studentLoans = currentUser?.role === "student"
+        ? db.loans.filter(loan => loan.userId === currentUser.id)
+        : [];
+
+    $("historyInfo").textContent = currentUser?.role === "student"
+        ? "Your borrowing history:"
+        : "Log in as a student to view your borrowing history.";
+
+    $("historyTable").innerHTML = studentLoans.map(loan => {
+        const book = db.books.find(item => item.id === loan.bookId);
+
+        return `<tr>
+            <td>${esc(book?.title || "Book")}</td>
+            <td>${esc(loan.issueDate)}</td>
+            <td>${esc(loan.dueDate)}</td>
+            <td>${esc(loan.returnDate || "Not returned")}</td>
+            <td>₹${fine(loan)}</td>
+        </tr>`;
+    }).join("") || "<tr><td colspan='5'>No borrowing records.</td></tr>";
+
+    if (admin()) {
+        $("manageTable").innerHTML = db.books.map(book => `
+            <tr>
+                <td>${esc(book.title)}</td>
+                <td>${esc(book.author)}</td>
+                <td>${esc(book.status)}</td>
+                <td>
+                    <button class="btn danger" data-delete="${esc(book.id)}">Delete</button>
+                    ${book.status === "Issued"
+                        ? `<button class="btn" data-return="${esc(book.id)}">Return</button>`
+                        : ""}
+                </td>
+            </tr>
+        `).join("");
+    } else {
+        $("manageTable").innerHTML = "";
+    }
+
+    $("materialTable").innerHTML = db.materials.map(material => `
+        <tr>
+            <td>${esc(material.title)}</td>
+            <td>${esc(material.year)}</td>
+            <td>${esc(material.semester)}</td>
+            <td><a href="${esc(material.url)}" target="_blank" rel="noopener">Open</a></td>
+        </tr>
+    `).join("") || "<tr><td colspan='4'>No study materials added.</td></tr>";
+
+    $("messagesTable").innerHTML = admin()
+        ? db.messages.map(message => `
+            <tr>
+                <td>${esc(message.name)}</td>
+                <td>${esc(message.email)}</td>
+                <td>${esc(message.subject)}</td>
+                <td>${esc(message.message)}</td>
+            </tr>
+        `).join("")
+        : "";
+
+    renderFineReport();
+}
+
+/* Admin report: return status, calculated fine and payment status */
+function renderFineReport() {
+    if (!admin()) {
+        $("fineReportTable").innerHTML = "";
+        return;
+    }
+
+    $("fineReportTable").innerHTML = db.loans.map(loan => {
+        const student = db.users.find(item => item.id === loan.userId);
+        const book = db.books.find(item => item.id === loan.bookId);
+        const amount = fine(loan);
+        const returned = Boolean(loan.returnDate);
+
+        const paymentStatus = amount === 0
+            ? "No fine due"
+            : (loan.paid ? "Paid" : "Unpaid");
+
+        const paymentAction = amount > 0
+            ? `<button class="btn ${loan.paid ? "warning" : "success"}"
+                    data-payment="${esc(loan.id)}">
+                    ${loan.paid ? "Mark Unpaid" : "Mark Paid"}
+               </button>`
+            : "—";
+
+        return `<tr>
+            <td>${esc(student?.name || "Unknown")}</td>
+            <td>${esc(book?.title || "Unknown")}</td>
+            <td>${esc(loan.issueDate)}</td>
+            <td>${esc(loan.dueDate)}</td>
+            <td>${esc(loan.returnDate || "Not returned")}</td>
+            <td>${returned ? "Returned" : "Not returned"}</td>
+            <td>₹${amount}</td>
+            <td>${paymentStatus}</td>
+            <td>${paymentAction}</td>
+        </tr>`;
+    }).join("") ||
+    "<tr><td colspan='9'>No borrowing records found.</td></tr>";
+}
+
+/* Search */
+$("search").addEventListener("input", render);
+
+/* Student registration */
+$("registration").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const form = new FormData(event.target);
+    const name = String(form.get("name")).trim();
+    const email = String(form.get("email")).trim();
+    const username = String(form.get("username")).trim();
+    const password = String(form.get("password"));
+
+    if (password.length < 6) {
+        return notice("Password must be at least 6 characters.");
+    }
+
+    if (db.users.some(item =>
+        item.username.toLowerCase() === username.toLowerCase() ||
+        item.email.toLowerCase() === email.toLowerCase()
+    )) {
+        return notice("Username or email already exists.");
+    }
+
+    db.users.push({
+        id: makeId(), name, email, username, password, role: "student"
+    });
+
+    save();
+    event.target.reset();
+    go("login");
+    notice("Registration successful. Please log in.");
+});
+
+/* Separate student and admin login */
+function login(formId, role) {
+    $(formId).addEventListener("submit", event => {
+        event.preventDefault();
+
+        const form = new FormData(event.target);
+        const username = String(form.get("username")).trim();
+        const password = String(form.get("password"));
+
+        const account = db.users.find(item =>
+            item.username.toLowerCase() === username.toLowerCase() &&
+            item.role === role &&
+            item.password === password
+        );
+
+        if (!account) {
+            return notice("Incorrect username or password.");
+        }
+
+        sessionStorage.setItem(SESSION, account.id);
+        event.target.reset();
+        go("dashboard");
+        notice("Login successful.");
+    });
+}
+
+login("studentLogin", "student");
+login("administratorLogin", "admin");
+
+/* Logout */
+$("logout").addEventListener("click", () => {
+    sessionStorage.removeItem(SESSION);
+    go("dashboard");
+    notice("Logged out.");
+});
+
+/* Borrow a book */
+$("bookTable").addEventListener("click", event => {
+    const button = event.target.closest("[data-borrow]");
+    if (!button) return;
+
+    const currentUser = user();
+
+    if (!currentUser || currentUser.role !== "student") {
+        return notice("Please log in as a student.");
+    }
+
+    const book = db.books.find(item => item.id === button.dataset.borrow);
+
+    if (!book || book.status !== "Available") {
+        return notice("Book is not available.");
+    }
+
+    if (db.loans.some(loan =>
+        loan.userId === currentUser.id &&
+        loan.bookId === book.id &&
+        !loan.returnDate
+    )) {
+        return notice("You already borrowed this book.");
+    }
+
+    const issueDate = today();
+
+    db.loans.push({
+        id: makeId(),
+        userId: currentUser.id,
+        bookId: book.id,
+        issueDate,
+        dueDate: addDays(issueDate, 14),
+        returnDate: null,
+        paid: false
+    });
+
+    book.status = "Issued";
+    save();
+    render();
+    notice("Book borrowed. Due date: " + addDays(issueDate, 14));
+});
+
+/* Admin adds a book */
+$("addBook").addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!admin()) return notice("Admin login required.");
+
+    const form = new FormData(event.target);
+
+    db.books.push({
+        id: makeId(),
+        title: String(form.get("title")).trim(),
+        author: String(form.get("author")).trim(),
+        status: "Available"
+    });
+
+    save();
+    event.target.reset();
+    render();
+    notice("Book added.");
+});
+
+/* Admin deletes or returns books */
+$("manageTable").addEventListener("click", event => {
+    const deleteButton = event.target.closest("[data-delete]");
+    const returnButton = event.target.closest("[data-return]");
+
+    if (deleteButton) {
+        if (!admin()) return notice("Admin login required.");
+
+        const book = db.books.find(item => item.id === deleteButton.dataset.delete);
+        if (!book) return;
+
+        if (db.loans.some(loan => loan.bookId === book.id && !loan.returnDate)) {
+            return notice("Return this book before deleting it.");
+        }
+
+        if (confirm("Delete this book?")) {
+            db.books = db.books.filter(item => item.id !== book.id);
+            save();
+            render();
+        }
+    }
+
+    if (returnButton) {
+        if (!admin()) return notice("Admin login required.");
+
+        const book = db.books.find(item => item.id === returnButton.dataset.return);
+        const loan = db.loans.find(item =>
+            item.bookId === book?.id && !item.returnDate
+        );
+
+        if (loan && book) {
+            loan.returnDate = today();
+            book.status = "Available";
+            save();
+            render();
+            notice("Book returned. Fine: ₹" + fine(loan));
+        }
+    }
+});
+
+/* Admin records payment status */
+$("fineReportTable").addEventListener("click", event => {
+    const button = event.target.closest("[data-payment]");
+    if (!button) return;
+
+    if (!admin()) return notice("Admin login required.");
+
+    const loan = db.loans.find(item => item.id === button.dataset.payment);
+    if (!loan) return;
+
+    if (fine(loan) <= 0) {
+        return notice("There is no fine to mark as paid.");
+    }
+
+    const currentlyPaid = Boolean(loan.paid);
+
+    const question = currentlyPaid
+        ? "Mark this fine as unpaid again?"
+        : "Confirm that you have received this fine payment?";
+
+    if (!confirm(question)) return;
+
+    loan.paid = !currentlyPaid;
+    save();
+    render();
+});
+
+/* Admin adds study material */
+$("materialForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!admin()) return notice("Admin login required.");
+
+    const form = new FormData(event.target);
+    const url = String(form.get("url")).trim();
+
+    try {
+        if (!["http:", "https:"].includes(new URL(url).protocol)) {
+            throw new Error();
+        }
+    } catch (error) {
+        return notice("Enter a valid web URL.");
+    }
+
+    db.materials.push({
+        id: makeId(),
+        title: String(form.get("title")).trim(),
+        year: form.get("year"),
+        semester: form.get("semester"),
+        url
+    });
+
+    save();
+    event.target.reset();
+    render();
+    notice("Study material added.");
+});
+
+/* Fine calculator: ₹5 per overdue day */
+$("calculate").addEventListener("click", () => {
+    const days = Math.max(0, Number($("days").value) || 0);
+    $("amount").textContent = (days * 5).toFixed(2);
+});
+
+/* Contact form */
+$("contactForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const form = new FormData(event.target);
+
+    db.messages.push({
+        name: form.get("name"),
+        email: form.get("email"),
+        subject: form.get("subject"),
+        message: form.get("message")
+    });
+
+    save();
+    event.target.reset();
+    notice("Message saved in this browser.");
+});
+
+/* Change password */
+$("changePassword").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const currentUser = user();
+    if (!currentUser) return notice("Please log in first.");
+
+    const form = new FormData(event.target);
+
+    if (currentUser.password !== form.get("old")) {
+        return notice("Current password is incorrect.");
+    }
+
+    const newPassword = String(form.get("next"));
+
+    if (newPassword.length < 6) {
+        return notice("New password must be at least 6 characters.");
+    }
+
+    currentUser.password = newPassword;
+    save();
+    event.target.reset();
+    notice("Password changed.");
+});
+
+render();
+save();
+</script>
+
+</body>
+</html>
