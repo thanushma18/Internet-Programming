@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velvet Petals Beauty Lounge</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff8fb;color:#422638}
+header{background:#fff;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #e8b6cd;position:sticky;top:0}
+.logo{font-family:Georgia,serif;font-size:24px;color:#d63384;font-weight:bold}
+nav a{margin:0 9px;text-decoration:none;color:#63334f;font-weight:bold}
+button,.button{background:#d63384;color:white;border:0;border-radius:22px;padding:11px 17px;cursor:pointer;font-weight:bold}
+button:hover,.button:hover{background:#a51e62}
+.hero{padding:80px 8%;background:linear-gradient(90deg,#ffe1edee,#ffe1ed55),url('https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=1400&q=80') center/cover}
+.hero h1{font:clamp(35px,5vw,60px) Georgia,serif;max-width:600px;color:#72294f}
+.hero p{max-width:500px;font-size:18px;line-height:1.6}
+section{padding:50px 6%}
+h2{text-align:center;font:34px Georgia,serif;color:#b72b68}
+.subtitle{text-align:center;color:#806678;margin-bottom:30px}
+.catalog,.stylists,.gallery,.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #e6b8ce}
+.card img{width:100%;height:220px;object-fit:cover}
+.card-content{padding:17px}
+.card h3{margin:5px 0;color:#9d2861}
+.price{font-weight:bold;color:#d63384;font-size:19px}
+.card-content button{float:right}
+.stylist{text-align:center;background:white;padding:15px;border-radius:15px;box-shadow:0 4px 15px #e6b8ce}
+.stylist img{width:100%;height:230px;object-fit:cover;border-radius:12px}
+.stylist h3{color:#b72b68}
+.booking{background:#f9e8f1}
+form,.dashboard{max-width:900px;margin:auto;background:white;padding:25px;border-radius:15px;box-shadow:0 4px 15px #e6b8ce}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-weight:bold;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #e4bfd0;border-radius:8px}
+.full{grid-column:1/-1}
+.message{color:#a51e62;font-weight:bold;margin-top:15px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #edd5e1}
+th{background:#ffe8f2}
+.review{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #e6b8ce}
+.stars{color:#e6a000}
+footer{text-align:center;background:#3d2032;color:white;padding:30px}
+@media(max-width:750px){
+ header{flex-wrap:wrap;gap:12px}
+ nav{display:flex;flex-wrap:wrap;gap:8px}
+ nav a{font-size:13px}
+ .catalog,.stylists,.gallery,.reviews{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .hero{padding:50px 6%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🌷 Velvet Petals</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#stylists">Stylists</a>
+    <a href="#booking">Book</a>
+    <a href="#account">Account</a>
+    <a href="#manager">Manager</a>
+    <a href="#reviews">Reviews</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>Your Beauty, Your Moment, Your Glow!</h1>
+  <p>Welcome to Velvet Petals Beauty Lounge. Discover relaxing facials, beautiful hairstyles, bridal makeup, nail care, and more. Book your favourite beauty service online!</p>
+  <a class="button" href="#services">Explore Services</a>
+  <a class="button" href="#booking">Book Appointment</a>
+</section>
+
+<section id="services">
+  <h2>Our Beauty Services</h2>
+  <p class="subtitle">Choose your favourite service and reserve your appointment.</p>
+  <div class="catalog" id="catalog"></div>
+</section>
+
+<section id="stylists">
+  <h2>Meet Our Stylists</h2>
+  <p class="subtitle">Our talented team is ready to make you feel beautiful.</p>
+  <div class="stylists">
+    <div class="stylist">
+      <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=600&q=80" alt="Woman stylist">
+      <h3>Mia Rose</h3><p>Hair Stylist</p>
+    </div>
+    <div class="stylist">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="Woman makeup artist">
+      <h3>Anika Bloom</h3><p>Makeup Artist</p>
+    </div>
+    <div class="stylist">
+      <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80" alt="Woman beauty specialist">
+      <h3>Lily Grace</h3><p>Skin Specialist</p>
+    </div>
+  </div>
+</section>
+
+<section id="booking" class="booking">
+  <h2>Book Your Appointment</h2>
+  <p class="subtitle">Select a service, stylist, date, and available time.</p>
+  <form id="bookingForm">
+    <div class="form-grid">
+      <div><label>Full Name</label><input id="name" required placeholder="Enter your name"></div>
+      <div><label>Phone Number</label><input id="phone" required placeholder="Enter phone number"></div>
+      <div><label>Email</label><input id="email" type="email" required placeholder="Enter email"></div>
+      <div><label>Beauty Service</label><select id="service" required></select></div>
+      <div><label>Stylist</label>
+        <select id="stylist" required>
+          <option value="Mia Rose">Mia Rose</option>
+          <option value="Anika Bloom">Anika Bloom</option>
+          <option value="Lily Grace">Lily Grace</option>
+        </select>
+      </div>
+      <div><label>Appointment Date</label><input id="date" type="date" required></div>
+      <div><label>Available Time</label><select id="time" required></select></div>
+      <div><label>Payment Option</label>
+        <select id="payment">
+          <option value="Deposit">25% Deposit (Demo)</option>
+          <option value="Full Payment">Full Payment (Demo)</option>
+          <option value="Pay at Salon">Pay at Salon</option>
+        </select>
+      </div>
+      <div class="full"><label>Additional Requests</label><textarea id="notes" rows="3" placeholder="Tell us your preferences"></textarea></div>
+    </div>
+    <br>
+    <button type="submit">Confirm Appointment</button>
+    <p id="bookingMessage" class="message"></p>
+    <p>Note: Online payment is simulated for this student project. No money will be charged.</p>
+  </form>
+</section>
+
+<section id="account">
+  <h2>Customer Account</h2>
+  <p class="subtitle">Register or log in to see your reservations on this browser.</p>
+  <form id="accountForm">
+    <div class="form-grid">
+      <div><label>Name</label><input id="accountName" required></div>
+      <div><label>Email</label><input id="accountEmail" type="email" required></div>
+      <div><label>Phone</label><input id="accountPhone" required></div>
+      <div><label>Demo Password</label><input id="accountPassword" type="password" required></div>
+    </div>
+    <br>
+    <button type="submit">Register / Log In</button>
+    <button type="button" onclick="logout()">Log Out</button>
+    <p id="accountMessage" class="message"></p>
+    <div id="myBookings"></div>
+  </form>
+</section>
+
+<section id="manager">
+  <h2>Manager Dashboard</h2>
+  <p class="subtitle">Manage reservations and unavailable appointment times.</p>
+  <div class="dashboard">
+    <p><b>Total Reservations:</b> <span id="total">0</span></p>
+    <label>Filter reservations by date</label>
+    <input type="date" id="filterDate">
+    <button onclick="renderManager()">Search</button>
+    <div id="managerTable"></div>
+    <hr>
+    <h3>Block an Unavailable Slot</h3>
+    <div class="form-grid">
+      <div><label>Stylist</label><select id="blockStylist">
+        <option>Mia Rose</option><option>Anika Bloom</option><option>Lily Grace</option>
+      </select></div>
+      <div><label>Date</label><input type="date" id="blockDate"></div>
+      <div><label>Time</label><select id="blockTime"></select></div>
+    </div>
+    <br><button onclick="blockSlot()">Block Time Slot</button>
+    <p id="blockMessage" class="message"></p>
+    <div id="blockedTable"></div>
+  </div>
+</section>
+
+<section id="reviews">
+  <h2>Customer Reviews</h2>
+  <p class="subtitle">Your feedback helps us improve our service.</p>
+  <div class="reviews" id="reviewList"></div>
+  <br>
+  <form id="reviewForm">
+    <h3>Share Your Experience</h3>
+    <label>Your Name</label><input id="reviewName" required>
+    <label>Rating</label>
+    <select id="rating">
+      <option value="5">★★★★★ Excellent</option>
+      <option value="4">★★★★ Very Good</option>
+      <option value="3">★★★ Good</option>
+      <option value="2">★★ Fair</option>
+      <option value="1">★ Needs Improvement</option>
+    </select>
+    <label>Your Feedback</label><textarea id="reviewText" required></textarea>
+    <br><br><button>Submit Review</button>
+    <p id="reviewMessage" class="message"></p>
+  </form>
+</section>
+
+<footer>
+  <h2 style="color:#ffc3df">🌷 Velvet Petals Beauty Lounge</h2>
+  <p>Beauty • Bloom • Belong</p>
+  <p>Opening Hours: Monday–Saturday, 9:00 AM–7:00 PM</p>
+  <p>Contact: +91 98765 43210</p>
+  <p>© 2026 Velvet Petals Beauty Lounge</p>
+</footer>
+
+<script>
+const services = [
+ {name:"Glow Facial",price:799,description:"A refreshing facial for soft, radiant skin.",image:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=700&q=80"},
+ {name:"Hair Styling",price:499,description:"Beautiful blow-dries, curls, and elegant hairstyles.",image:"https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=700&q=80"},
+ {name:"Bridal Makeup",price:4999,description:"A special bridal look for your unforgettable day.",image:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=80"},
+ {name:"Party Makeup",price:1499,description:"Glamorous makeup for parties and celebrations.",image:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=700&q=80"},
+ {name:"Manicure & Pedicure",price:599,description:"Relaxing nail care for hands and feet.",image:"https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=80"},
+ {name:"Hair Treatment",price:1299,description:"A nourishing treatment for smoother-looking hair.",image:"https://images.unsplash.com/photo-1519690123548-7d8b7b9a2bce?auto=format&fit=crop&w=700&q=80"}
+];
+
+const times = ["09:00 AM","10:00 AM","11:00 AM","12:00 PM","01:00 PM","02:00 PM","03:00 PM","04:00 PM","05:00 PM","06:00 PM"];
+let bookings = JSON.parse(localStorage.getItem("vpBookings") || "[]");
+let blocked = JSON.parse(localStorage.getItem("vpBlocked") || "[]");
+let reviews = JSON.parse(localStorage.getItem("vpReviews") || JSON.stringify([
+ {name:"Priya",rating:5,text:"A lovely facial and a relaxing experience!"},
+ {name:"Anjali",rating:5,text:"My hairstyle was perfect for my function."},
+ {name:"Sneha",rating:5,text:"Beautiful makeup and friendly staff."}
+]));
+let activeEmail = sessionStorage.getItem("vpEmail") || "";
+
+function saveData(){
+ localStorage.setItem("vpBookings",JSON.stringify(bookings));
+ localStorage.setItem("vpBlocked",JSON.stringify(blocked));
+ localStorage.setItem("vpReviews",JSON.stringify(reviews));
+}
+function today(){
+ const d=new Date();
+ d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+ return d.toISOString().slice(0,10);
+}
+function safe(text){
+ return String(text ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderServices(){
+ document.getElementById("catalog").innerHTML=services.map((s,i)=>`
+ <div class="card">
+  <img src="${s.image}" alt="${safe(s.name)}">
+  <div class="card-content">
+   <h3>${safe(s.name)}</h3><p>${safe(s.description)}</p>
+   <span class="price">₹${s.price}</span>
+   <button onclick="chooseService(${i})">Book</button>
+  </div>
+ </div>`).join("");
+ document.getElementById("service").innerHTML=services.map((s,i)=>
+ `<option value="${i}">${safe(s.name)} — ₹${s.price}</option>`).join("");
+}
+function chooseService(i){
+ document.getElementById("service").value=i;
+ document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+function occupied(date,time,stylist,ignoreId=""){
+ return bookings.some(b=>b.id!==ignoreId&&b.date===date&&b.time===time&&b.stylist===stylist&&b.status!=="Cancelled")
+ ||blocked.some(b=>b.date===date&&b.time===time&&b.stylist===stylist);
+}
+function fillTimes(){
+ const date=document.getElementById("date").value;
+ const stylist=document.getElementById("stylist").value;
+ const available=times.filter(t=>!occupied(date,t,stylist));
+ document.getElementById("time").innerHTML=available.map(t=>`<option>${t}</option>`).join("");
+ if(!available.length)document.getElementById("time").innerHTML='<option value="">No available slots</option>';
+}
+function fillBlockTimes(){
+ document.getElementById("blockTime").innerHTML=times.map(t=>`<option>${t}</option>`).join("");
+}
+document.getElementById("date").min=today();
+document.getElementById("blockDate").min=today();
+document.getElementById("date").value=today();
+document.getElementById("date").addEventListener("change",fillTimes);
+document.getElementById("stylist").addEventListener("change",fillTimes);
+
+document.getElementById("bookingForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const date=document.getElementById("date").value;
+ const time=document.getElementById("time").value;
+ const stylist=document.getElementById("stylist").value;
+ const service=services[Number(document.getElementById("service").value)];
+ if(!time){alert("Please select an available time.");return}
+ if(date<today()||occupied(date,time,stylist)){
+  alert("That time is unavailable. Please select another slot.");
+  fillTimes();return;
+ }
+ const choice=document.getElementById("payment").value;
+ const amount=choice==="Full Payment"?service.price:
+              choice==="Deposit"?Math.ceil(service.price*.25):0;
+ let paymentStatus=choice==="Pay at Salon"?"Pay at salon":"Payment pending (demo)";
+ if(choice!=="Pay at Salon"&&confirm(
+  `DEMO PAYMENT\nService: ${service.name}\nTotal: ₹${service.price}\nAmount: ₹${amount}\n\nSimulate successful payment? No money will be charged.`
+ )){
+  paymentStatus=choice==="Full Payment"?"Paid (demo)":"Deposit paid (demo)";
+ }
+ const booking={
+  id:Date.now().toString(),
+  name:document.getElementById("name").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  email:document.getElementById("email").value.trim().toLowerCase(),
+  service:service.name,price:service.price,stylist,date,time,
+  payment:paymentStatus,status:"Confirmed",
+  notes:document.getElementById("notes").value.trim()
+ };
+ bookings.push(booking);saveData();
+ document.getElementById("bookingMessage").textContent=
+ `Appointment confirmed for ${booking.name}: ${service.name}, ${date} at ${time}. Payment: ${paymentStatus}.`;
+ this.reset();
+ document.getElementById("date").value=today();
+ fillTimes();renderManager();renderMyBookings();
+});
+
+function renderManager(){
+ const date=document.getElementById("filterDate").value;
+ const list=bookings.filter(b=>!date||b.date===date);
+ document.getElementById("total").textContent=bookings.length;
+ document.getElementById("managerTable").innerHTML=list.length?
+ `<table><tr><th>Date/Time</th><th>Customer</th><th>Service</th><th>Stylist</th><th>Payment</th><th>Action</th></tr>
+ ${list.map(b=>`<tr>
+ <td>${safe(b.date)}<br>${safe(b.time)}</td>
+ <td>${safe(b.name)}<br>${safe(b.phone)}<br>${safe(b.email)}</td>
+ <td>${safe(b.service)}</td><td>${safe(b.stylist)}</td>
+ <td>${safe(b.payment)}</td>
+ <td><button onclick="editBooking('${b.id}')">Edit</button>
+ <button onclick="cancelBooking('${b.id}')">Cancel</button>
+ <button onclick="markPaid('${b.id}')">Mark Paid</button>
+ <button onclick="contactCustomer('${b.id}')">Contact</button></td>
+ </tr>`).join("")}</table>`:"<p>No reservations found.</p>";
+ document.getElementById("blockedTable").innerHTML=blocked.length?
+ `<table><tr><th>Stylist</th><th>Date</th><th>Time</th><th>Action</th></tr>
+ ${blocked.map(b=>`<tr><td>${safe(b.stylist)}</td><td>${safe(b.date)}</td><td>${safe(b.time)}</td><td><button onclick="unblock('${b.id}')">Unblock</button></td></tr>`).join("")}</table>`:"<p>No blocked slots.</p>";
+}
+function editBooking(id){
+ const b=bookings.find(x=>x.id===id);
+ if(!b)return;
+ const date=prompt("Enter new date (YYYY-MM-DD):",b.date);
+ if(!date)return;
+ const time=prompt("Enter new time:\n"+times.join(", "),b.time);
+ if(!time)return;
+ const stylist=prompt("Enter stylist: Mia Rose, Anika Bloom, or Lily Grace",b.stylist);
+ if(!stylist)return;
+ if(date<today()||!times.includes(time)||occupied(date,time,stylist,id)){
+  alert("Invalid or unavailable slot.");return;
+ }
+ b.date=date;b.time=time;b.stylist=stylist;saveData();renderManager();renderMyBookings();fillTimes();
+}
+function cancelBooking(id){
+ const b=bookings.find(x=>x.id===id);
+ if(b&&confirm("Cancel this appointment?")){b.status="Cancelled";saveData();renderManager();renderMyBookings();fillTimes();}
+}
+function markPaid(id){
+ const b=bookings.find(x=>x.id===id);
+ if(b){b.payment="Paid (demo)";saveData();renderManager();renderMyBookings();alert("Payment status updated for demo only.");}
+}
+function contactCustomer(id){
+ const b=bookings.find(x=>x.id===id);
+ if(b){
+  alert("Customer: "+b.name+"\nPhone: "+b.phone+"\nEmail: "+b.email+"\n\nReal SMS/email is not configured.");
+  if(confirm("Open phone dialer?"))location.href="tel:"+b.phone.replace(/[^0-9+]/g,"");
+ }
+}
+function blockSlot(){
+ const stylist=document.getElementById("blockStylist").value;
+ const date=document.getElementById("blockDate").value;
+ const time=document.getElementById("blockTime").value;
+ if(!date||date<today()){alert("Choose today or a future date.");return}
+ if(occupied(date,time,stylist)){alert("That slot is already booked or blocked.");return}
+ blocked.push({id:Date.now().toString(),stylist,date,time});
+ saveData();renderManager();fillTimes();
+ document.getElementById("blockMessage").textContent="Time slot blocked successfully.";
+}
+function unblock(id){
+ blocked=blocked.filter(b=>b.id!==id);saveData();renderManager();fillTimes();
+}
+function logout(){
+ activeEmail="";sessionStorage.removeItem("vpEmail");
+ document.getElementById("accountMessage").textContent="Logged out.";
+ renderMyBookings();
+}
+document.getElementById("accountForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const email=document.getElementById("accountEmail").value.trim().toLowerCase();
+ activeEmail=email;sessionStorage.setItem("vpEmail",email);
+ document.getElementById("accountMessage").textContent="Logged in for this browser demo.";
+ renderMyBookings();
+});
+function renderMyBookings(){
+ const list=activeEmail?bookings.filter(b=>b.email.toLowerCase()===activeEmail):[];
+ document.getElementById("myBookings").innerHTML=activeEmail?
+ `<h3>My Upcoming Reservations</h3>`+
+ (list.filter(b=>b.status!=="Cancelled"&&b.date>=today()).map(b=>
+ `<p>${safe(b.date)} ${safe(b.time)} — ${safe(b.service)} with ${safe(b.stylist)} (${safe(b.status)})</p>`).join("")||"<p>No upcoming reservations.</p>")+
+ `<h3>Reservation History</h3>`+
+ (list.filter(b=>b.status==="Cancelled"||b.date<today()).map(b=>
+ `<p>${safe(b.date)} — ${safe(b.service)} (${safe(b.status)})</p>`).join("")||"<p>No previous reservations.</p>")
+ :"<p>Register or log in using your booking email to see your reservations.</p>";
+}
+document.getElementById("reviewForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ reviews.push({
+  name:document.getElementById("reviewName").value.trim(),
+  rating:Number(document.getElementById("rating").value),
+  text:document.getElementById("reviewText").value.trim()
+ });
+ saveData();renderReviews();this.reset();
+ document.getElementById("reviewMessage").textContent="Thank you for your feedback!";
+});
+function renderReviews(){
+ document.getElementById("reviewList").innerHTML=reviews.slice().reverse().map(r=>
+ `<div class="review"><div class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div><p>“${safe(r.text)}”</p><b>${safe(r.name)}</b></div>`
+ ).join("");
+}
+renderServices();
+fillBlockTimes();
+fillTimes();
+renderManager();
+renderReviews();
+renderMyBookings();
+</script>
+</body>
+</html>

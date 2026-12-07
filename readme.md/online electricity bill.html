@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Electricity Bill Payment System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6fb;color:#243044}
+header{background:linear-gradient(120deg,#075985,#0891b2,#14b8a6);color:white;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:29px}
+header p{margin:10px 0 0}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+.card{background:white;padding:24px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 16px #00000012}
+h2,h3{color:#087e8b;margin-top:0}
+input,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccd5df;border-radius:7px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button{background:#078b9c;color:white;border:0;border-radius:7px;padding:12px 18px;margin:5px;cursor:pointer;font-size:14px}
+button:hover{background:#056674}
+.secondary{background:#e0f2f4;color:#075985}
+.danger{background:#dc3545}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.result{background:#e9f8f8;padding:17px;border-radius:9px;border-left:5px solid #0891b2}
+.result strong{color:#087e8b}
+.result h3{margin-bottom:0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:11px;border:1px solid #dce3e9;text-align:left}
+th{background:#e0f2f4;color:#075985}
+.small{font-size:13px;color:#667085}
+.status{font-weight:bold;color:#07834a}
+footer{text-align:center;color:#777;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ Electricity Bill Payment System</h1>
+<p>View, Calculate and Pay Your Electricity Bills Online</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN AND REGISTRATION -->
+<section id="loginPage" class="card">
+<h2>Welcome to Electricity Bill Payment</h2>
+<p>Select your account type.</p>
+<button onclick="showSection('customerLogin')">Customer Login</button>
+<button onclick="showSection('register')">New Customer Registration</button>
+<button onclick="showSection('adminLogin')">Admin Login</button>
+
+<div id="customerLogin" class="hidden">
+<h3>Customer Login</h3>
+<label>Email Address</label>
+<input id="loginEmail" type="email" placeholder="Enter email">
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Enter password">
+<button onclick="customerLogin()">Login</button>
+</div>
+
+<div id="register" class="hidden">
+<h3>Customer Registration</h3>
+<label>Customer Name</label>
+<input id="regName" placeholder="Enter full name">
+<label>Consumer Number</label>
+<input id="regConsumer" placeholder="Enter consumer number">
+<label>Email Address</label>
+<input id="regEmail" type="email" placeholder="Enter email">
+<label>Password</label>
+<input id="regPassword" type="password" placeholder="Create password">
+<label>Connection Type</label>
+<select id="regType">
+<option value="domestic">Domestic</option>
+<option value="commercial">Commercial</option>
+</select>
+<label>Address</label>
+<input id="regAddress" placeholder="Enter address">
+<button onclick="registerCustomer()">Register</button>
+</div>
+
+<div id="adminLogin" class="hidden">
+<h3>Admin Login</h3>
+<label>Email Address</label>
+<input id="adminEmail" type="email" placeholder="Enter admin email">
+<label>Password</label>
+<input id="adminPassword" type="password" placeholder="Enter password">
+<button onclick="adminLogin()">Login as Admin</button>
+<p class="small">Demo Admin: admin@gmail.com / admin123</p>
+</div>
+</section>
+
+<!-- CUSTOMER DASHBOARD -->
+<section id="customerPage" class="hidden">
+
+<div class="card">
+<h2>Customer Dashboard</h2>
+<p id="welcomeText"></p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Electricity Bill Details</h2>
+<div class="grid">
+<div class="result">
+<strong>Consumer Number</strong>
+<h3 id="consumerDisplay">-</h3>
+</div>
+<div class="result">
+<strong>Connection Type</strong>
+<h3 id="typeDisplay">-</h3>
+</div>
+<div class="result">
+<strong>Billing Period</strong>
+<h3 id="periodDisplay">-</h3>
+</div>
+<div class="result">
+<strong>Payment Due Date</strong>
+<h3 id="dueDisplay">-</h3>
+</div>
+</div>
+
+<h3>Enter Electricity Consumption</h3>
+<label>Units Consumed (kWh)</label>
+<input id="units" type="number" min="0" placeholder="Enter units consumed">
+<button onclick="calculateBill()">Calculate Bill</button>
+
+<div id="billResult" class="hidden">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Electricity Charges</td><td id="energyCharge"></td></tr>
+<tr><td>Late Payment Fine</td><td id="fineAmount"></td></tr>
+<tr><td><strong>Total Amount Payable</strong></td><td id="totalAmount"></td></tr>
+</table>
+<p class="small" id="fineMessage"></p>
+<button onclick="goToPayment()">Proceed to Payment</button>
+</div>
+</div>
+
+<div id="paymentSection" class="card hidden">
+<h2>Electricity Bill Payment</h2>
+<p id="paymentAmount"></p>
+<label>Select Payment Method</label>
+<select id="paymentMethod">
+<option>Credit Card</option>
+<option>Debit Card</option>
+<option>Net Banking</option>
+<option>Digital Wallet</option>
+<option>UPI</option>
+</select>
+<label>Payment Reference (Optional)</label>
+<input id="paymentReference" placeholder="Enter transaction reference">
+<button onclick="makePayment()">Confirm Payment</button>
+</div>
+
+<div class="card">
+<h2>Payment Options</h2>
+<label><input type="checkbox" id="autoPay" style="width:auto"> Enable Automatic Payment (Demo)</label><br>
+<label><input type="checkbox" id="reminder" style="width:auto"> Enable Bill Reminders (Demo)</label><br>
+<button onclick="savePreferences()">Save Preferences</button>
+<p class="small">Automatic payments and SMS/email reminders are demonstration options. They require external payment and notification services for real operation.</p>
+</div>
+
+<div class="card">
+<h2>Payment History</h2>
+<div id="history"></div>
+</div>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminPage" class="hidden">
+
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Manage electricity tariff rates, billing periods and customer information.</p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Update Electricity Tariff Rates</h2>
+<p class="small">Enter the per-unit charges for each consumption slab.</p>
+
+<h3>Domestic Connection</h3>
+<div class="grid">
+<div><label>First 100 Units (₹)</label><input id="d1" type="number" min="0"></div>
+<div><label>101–200 Units (₹)</label><input id="d2" type="number" min="0"></div>
+<div><label>201–500 Units (₹)</label><input id="d3" type="number" min="0"></div>
+<div><label>Above 500 Units (₹)</label><input id="d4" type="number" min="0"></div>
+</div>
+
+<h3>Commercial Connection</h3>
+<div class="grid">
+<div><label>First 100 Units (₹)</label><input id="c1" type="number" min="0"></div>
+<div><label>101–200 Units (₹)</label><input id="c2" type="number" min="0"></div>
+<div><label>201–500 Units (₹)</label><input id="c3" type="number" min="0"></div>
+<div><label>Above 500 Units (₹)</label><input id="c4" type="number" min="0"></div>
+</div>
+
+<button onclick="saveTariffs()">Update Tariff Rates</button>
+<p id="tariffMessage"></p>
+</div>
+
+<div class="card">
+<h2>Billing Period and Due Date</h2>
+<div class="grid">
+<div>
+<label>Billing Start Date</label>
+<input type="date" id="startDate">
+</div>
+<div>
+<label>Billing End Date</label>
+<input type="date" id="endDate">
+</div>
+<div>
+<label>Last Date of Payment</label>
+<input type="date" id="dueDate">
+</div>
+</div>
+<label>Late Payment Fine Per Day (₹)</label>
+<input id="fineRate" type="number" min="0">
+<button onclick="saveBilling()">Update Billing Period</button>
+<p id="billingMessage"></p>
+</div>
+
+<div class="card">
+<h2>Registered Customers</h2>
+<div id="customerList"></div>
+</div>
+
+<div class="card">
+<h2>Payment Records</h2>
+<div id="adminPayments"></div>
+</div>
+
+</section>
+</div>
+
+<footer>Online Electricity Bill Payment System | Academic Project</footer>
+
+<script>
+const defaultTariffs={
+ domestic:[1,2.5,4,6],
+ commercial:[2,4.5,6,7]
+};
+
+let tariffs=JSON.parse(localStorage.getItem("ebTariffs"))||defaultTariffs;
+let billing=JSON.parse(localStorage.getItem("ebBilling"))||{
+ start:"2026-11-01",
+ end:"2026-12-31",
+ due:"2027-01-10",
+ fine:10
+};
+
+let customers=JSON.parse(localStorage.getItem("ebCustomers"))||[];
+let payments=JSON.parse(localStorage.getItem("ebPayments"))||[];
+let currentCustomer=null;
+let currentBill=null;
+
+function saveData(){
+ localStorage.setItem("ebCustomers",JSON.stringify(customers));
+ localStorage.setItem("ebPayments",JSON.stringify(payments));
+}
+
+function showSection(id){
+ ["customerLogin","register","adminLogin"].forEach(x=>{
+  document.getElementById(x).classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function registerCustomer(){
+ const name=document.getElementById("regName").value.trim();
+ const consumer=document.getElementById("regConsumer").value.trim();
+ const email=document.getElementById("regEmail").value.trim().toLowerCase();
+ const password=document.getElementById("regPassword").value;
+ const type=document.getElementById("regType").value;
+ const address=document.getElementById("regAddress").value.trim();
+
+ if(!name||!consumer||!email||!password||!address){
+  alert("Please fill all registration fields.");
+  return;
+ }
+ if(customers.some(c=>c.email===email||c.consumer===consumer)){
+  alert("Email or consumer number already registered.");
+  return;
+ }
+
+ customers.push({name,consumer,email,password,type,address,autoPay:false,reminder:false});
+ saveData();
+ alert("Registration successful. Please login.");
+ showSection("customerLogin");
+}
+
+function customerLogin(){
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+ const customer=customers.find(c=>c.email===email&&c.password===password);
+
+ if(!customer){
+  alert("Invalid login details. Please register or try again.");
+  return;
+ }
+ currentCustomer=customer;
+ openCustomer();
+}
+
+function adminLogin(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+
+ if(email==="admin@gmail.com"&&password==="admin123"){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.remove("hidden");
+  loadAdmin();
+ }else{
+  alert("Invalid admin login.");
+ }
+}
+
+function logout(){
+ currentCustomer=null;
+ currentBill=null;
+ document.getElementById("customerPage").classList.add("hidden");
+ document.getElementById("adminPage").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+ showSection("customerLogin");
+ document.getElementById("billResult").classList.add("hidden");
+ document.getElementById("paymentSection").classList.add("hidden");
+}
+
+function openCustomer(){
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("customerPage").classList.remove("hidden");
+
+ document.getElementById("welcomeText").innerText="Welcome, "+currentCustomer.name;
+ document.getElementById("consumerDisplay").innerText=currentCustomer.consumer;
+ document.getElementById("typeDisplay").innerText=currentCustomer.type.toUpperCase();
+ document.getElementById("periodDisplay").innerText=billing.start+" to "+billing.end;
+ document.getElementById("dueDisplay").innerText=billing.due;
+
+ document.getElementById("autoPay").checked=currentCustomer.autoPay;
+ document.getElementById("reminder").checked=currentCustomer.reminder;
+
+ document.getElementById("billResult").classList.add("hidden");
+ document.getElementById("paymentSection").classList.add("hidden");
+ currentBill=null;
+ showHistory();
+}
+
+function calculateEnergy(units,type){
+ const rate=tariffs[type];
+ let amount=0;
+
+ if(units>0) amount+=Math.min(units,100)*rate[0];
+ if(units>100) amount+=Math.min(units-100,100)*rate[1];
+ if(units>200) amount+=Math.min(units-200,300)*rate[2];
+ if(units>500) amount+=(units-500)*rate[3];
+
+ return amount;
+}
+
+function calculateBill(){
+ const units=Number(document.getElementById("units").value);
+
+ if(!Number.isFinite(units)||units<0||document.getElementById("units").value===""){
+  alert("Please enter valid electricity units.");
+  return;
+ }
+
+ const energy=calculateEnergy(units,currentCustomer.type);
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ const due=new Date(billing.due+"T00:00:00");
+ const lateDays=Math.max(0,Math.floor((today-due)/86400000));
+ const fine=lateDays*Number(billing.fine);
+ const total=energy+fine;
+
+ currentBill={units,energy,fine,total,lateDays};
+
+ document.getElementById("energyCharge").innerText=money(energy);
+ document.getElementById("fineAmount").innerText=money(fine);
+ document.getElementById("totalAmount").innerText=money(total);
+ document.getElementById("fineMessage").innerText=
+  lateDays>0?lateDays+" day(s) late. Fine charged at ₹"+billing.fine+" per day.":"Payment is within the due date. No late fine.";
+
+ document.getElementById("billResult").classList.remove("hidden");
+ document.getElementById("paymentSection").classList.add("hidden");
+}
+
+function money(value){
+ return "₹"+Number(value).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+
+function goToPayment(){
+ if(!currentBill){
+  alert("Calculate your bill first.");
+  return;
+ }
+ document.getElementById("paymentAmount").innerText=
+ "Total Amount to Pay: "+money(currentBill.total);
+ document.getElementById("paymentSection").classList.remove("hidden");
+ document.getElementById("paymentSection").scrollIntoView({behavior:"smooth"});
+}
+
+function makePayment(){
+ if(!currentBill){
+  alert("Please calculate your bill first.");
+  return;
+ }
+
+ const method=document.getElementById("paymentMethod").value;
+ const reference=document.getElementById("paymentReference").value.trim();
+
+ const payment={
+  id:"EB"+Date.now(),
+  name:currentCustomer.name,
+  consumer:currentCustomer.consumer,
+  email:currentCustomer.email,
+  units:currentBill.units,
+  amount:currentBill.total,
+  method,
+  reference,
+  date:new Date().toLocaleString(),
+  period:billing.start+" to "+billing.end,
+  status:"Paid"
+ };
+
+ payments.push(payment);
+ saveData();
+
+ alert("Payment successful! Your receipt is ready.");
+ downloadReceipt(payment);
+ showHistory();
+
+ document.getElementById("paymentSection").classList.add("hidden");
+ document.getElementById("billResult").classList.add("hidden");
+ currentBill=null;
+}
+
+function downloadReceipt(p){
+ const content=
+`ELECTRICITY BILL PAYMENT RECEIPT
+==================================
+Receipt Number: ${p.id}
+Customer Name: ${p.name}
+Consumer Number: ${p.consumer}
+Billing Period: ${p.period}
+Units Consumed: ${p.units}
+Amount Paid: ${money(p.amount)}
+Payment Method: ${p.method}
+Payment Reference: ${p.reference||"Not provided"}
+Payment Date: ${p.date}
+Payment Status: ${p.status}
+
+Thank you for using our Electricity Bill Payment System.
+`;
+
+ const blob=new Blob([content],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Electricity_Receipt_"+p.id+".txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function showHistory(){
+ const list=payments.filter(p=>p.consumer===currentCustomer.consumer);
+ if(!list.length){
+  document.getElementById("history").innerHTML="<p>No payment history available.</p>";
+  return;
+ }
+
+ document.getElementById("history").innerHTML=
+ `<table><tr><th>Receipt ID</th><th>Amount</th><th>Method</th><th>Date</th><th>Receipt</th></tr>`+
+ list.map(p=>`<tr>
+ <td>${p.id}</td><td>${money(p.amount)}</td><td>${p.method}</td>
+ <td>${p.date}</td><td><button onclick="receiptById('${p.id}')">Download</button></td>
+ </tr>`).join("")+"</table>";
+}
+
+function receiptById(id){
+ const p=payments.find(x=>x.id===id&&x.consumer===currentCustomer.consumer);
+ if(p) downloadReceipt(p);
+}
+
+function savePreferences(){
+ currentCustomer.autoPay=document.getElementById("autoPay").checked;
+ currentCustomer.reminder=document.getElementById("reminder").checked;
+ saveData();
+ alert("Your preferences have been saved.");
+}
+
+function loadAdmin(){
+ const ids={
+  d1:tariffs.domestic[0],d2:tariffs.domestic[1],
+  d3:tariffs.domestic[2],d4:tariffs.domestic[3],
+  c1:tariffs.commercial[0],c2:tariffs.commercial[1],
+  c3:tariffs.commercial[2],c4:tariffs.commercial[3]
+ };
+ for(const id in ids) document.getElementById(id).value=ids[id];
+
+ document.getElementById("startDate").value=billing.start;
+ document.getElementById("endDate").value=billing.end;
+ document.getElementById("dueDate").value=billing.due;
+ document.getElementById("fineRate").value=billing.fine;
+
+ showCustomers();
+ showAdminPayments();
+}
+
+function saveTariffs(){
+ const ids=["d1","d2","d3","d4","c1","c2","c3","c4"];
+ const values=ids.map(id=>Number(document.getElementById(id).value));
+
+ if(values.some(v=>!Number.isFinite(v)||v<0)){
+  alert("Enter valid tariff rates.");
+  return;
+ }
+
+ tariffs={
+  domestic:values.slice(0,4),
+  commercial:values.slice(4,8)
+ };
+
+ localStorage.setItem("ebTariffs",JSON.stringify(tariffs));
+ document.getElementById("tariffMessage").innerText="Tariff rates updated successfully.";
+}
+
+function saveBilling(){
+ const start=document.getElementById("startDate").value;
+ const end=document.getElementById("endDate").value;
+ const due=document.getElementById("dueDate").value;
+ const fine=Number(document.getElementById("fineRate").value);
+
+ if(!start||!end||!due||!Number.isFinite(fine)||fine<0){
+  alert("Please enter valid billing dates and fine amount.");
+  return;
+ }
+ if(end<start||due<end){
+  alert("End date must be after start date, and due date must not be before the billing end date.");
+  return;
+ }
+
+ billing={start,end,due,fine};
+ localStorage.setItem("ebBilling",JSON.stringify(billing));
+ document.getElementById("billingMessage").innerText="Billing period and due date updated successfully.";
+}
+
+function showCustomers(){
+ if(!customers.length){
+  document.getElementById("customerList").innerHTML="<p>No registered customers.</p>";
+  return;
+ }
+
+ document.getElementById("customerList").innerHTML=
+ `<table><tr><th>Name</th><th>Consumer Number</th><th>Email</th><th>Connection</th><th>Address</th></tr>`+
+ customers.map(c=>`<tr>
+ <td>${escapeHTML(c.name)}</td>
+ <td>${escapeHTML(c.consumer)}</td>
+ <td>${escapeHTML(c.email)}</td>
+ <td>${escapeHTML(c.type)}</td>
+ <td>${escapeHTML(c.address)}</td>
+ </tr>`).join("")+"</table>";
+}
+
+function showAdminPayments(){
+ if(!payments.length){
+  document.getElementById("adminPayments").innerHTML="<p>No payment records available.</p>";
+  return;
+ }
+
+ document.getElementById("adminPayments").innerHTML=
+ `<table><tr><th>Customer</th><th>Consumer No.</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr>`+
+ payments.map(p=>`<tr>
+ <td>${escapeHTML(p.name)}</td>
+ <td>${escapeHTML(p.consumer)}</td>
+ <td>${money(p.amount)}</td>
+ <td>${escapeHTML(p.method)}</td>
+ <td>${escapeHTML(p.date)}</td>
+ <td class="status">${escapeHTML(p.status)}</td>
+ </tr>`).join("")+"</table>";
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+</script>
+</body>
+</html>

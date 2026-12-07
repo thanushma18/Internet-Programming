@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA - E-Learning Portal</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#20304a}
+header{background:#172b4d;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h2{margin:0}
+nav{background:white;padding:12px;text-align:center;box-shadow:0 2px 8px #ddd}
+button{background:#087f8c;color:white;border:0;padding:10px 16px;border-radius:6px;cursor:pointer;margin:4px}
+button:hover{background:#075e68}
+.danger{background:#c0392b}
+.secondary{background:#405778}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #dce3ed}
+input,select,textarea{width:100%;padding:11px;margin:8px 0 15px;border:1px solid #ccd4e0;border-radius:6px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:bold}
+.hidden{display:none!important}
+.tag{background:#e0f3f1;color:#087f8c;padding:5px 9px;border-radius:5px;font-size:12px}
+.success{color:green;font-weight:bold}
+.question{border-top:1px solid #ddd;padding:15px 0}
+.option{display:block;margin:10px 0;font-weight:normal}
+.option input{width:auto;margin-right:8px}
+.muted{color:#66758b}
+.timer{font-size:22px;color:#c0392b;font-weight:bold}
+a{color:#087f8c}
+hr{border:0;border-top:1px solid #ddd;margin:20px 0}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🎓 NEXORA</h2>
+    <span>Learn • Grow • Achieve</span>
+</header>
+
+<div id="loginPage" class="container">
+    <div class="card">
+        <h2>Welcome to NEXORA</h2>
+        <p>Online Learning and Examination Portal</p>
+
+        <label>Email</label>
+        <input id="email" type="email" placeholder="Enter email">
+
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Enter password">
+
+        <label>Login Role</label>
+        <select id="role">
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+        </select>
+
+        <button onclick="login()">Login</button>
+        <button class="secondary" onclick="registerStudent()">Register as Student</button>
+
+        <p id="loginMessage"></p>
+        <hr>
+        <b>Demo Faculty Login</b>
+        <p>faculty@nexora.com / 1234</p>
+        <b>Demo Student Login</b>
+        <p>student@nexora.com / 1234</p>
+    </div>
+</div>
+
+<div id="portal" class="hidden">
+    <header>
+        <div>
+            <h2>NEXORA Learning Portal</h2>
+            <span id="welcome"></span>
+        </div>
+        <button onclick="logout()">Logout</button>
+    </header>
+
+    <nav>
+        <button onclick="showPage('dashboard')">Dashboard</button>
+        <button onclick="showPage('courses')">Courses</button>
+        <button onclick="showPage('materials')">Study Materials</button>
+        <button onclick="showPage('exams')">Examinations</button>
+        <button onclick="showPage('submissions')">Submissions / Results</button>
+    </nav>
+
+    <main class="container">
+
+        <section id="dashboard">
+            <div class="card">
+                <h2>Dashboard</h2>
+                <p>Welcome to NEXORA Online Learning Portal.</p>
+                <p>Learn through courses, access study materials and attend online examinations.</p>
+                <div id="dashboardInfo"></div>
+            </div>
+        </section>
+
+        <section id="courses" class="hidden">
+            <div class="card">
+                <h2>Available Courses</h2>
+
+                <div id="courseForm" class="hidden">
+                    <h3>Add New Course</h3>
+                    <input id="courseTitle" placeholder="Course name">
+                    <textarea id="courseDescription" placeholder="Course description"></textarea>
+                    <button onclick="addCourse()">Add Course</button>
+                </div>
+
+                <div id="courseList"></div>
+            </div>
+        </section>
+
+        <section id="materials" class="hidden">
+            <div class="card">
+                <h2>Study Materials</h2>
+
+                <div id="materialForm" class="hidden">
+                    <h3>Add Study Material</h3>
+
+                    <label>Select Course</label>
+                    <select id="materialCourse"></select>
+
+                    <label>Material Title</label>
+                    <input id="materialTitle" placeholder="Enter material title">
+
+                    <label>Material Type</label>
+                    <select id="materialType" onchange="changeMaterialType()">
+                        <option value="link">Website / Video Link</option>
+                        <option value="pdf">Upload PDF</option>
+                    </select>
+
+                    <div id="linkField">
+                        <input id="materialUrl" placeholder="Paste website or video URL">
+                    </div>
+
+                    <div id="pdfField" class="hidden">
+                        <input type="file" id="materialFile" accept=".pdf,application/pdf">
+                    </div>
+
+                    <button onclick="addMaterial()">Add Material</button>
+                </div>
+
+                <div id="materialList"></div>
+            </div>
+        </section>
+
+        <section id="exams" class="hidden">
+            <div class="card">
+                <h2>Examinations</h2>
+
+                <div id="examForm" class="hidden">
+                    <h3>Create New Examination</h3>
+
+                    <label>Exam Title</label>
+                    <input id="examTitle" placeholder="Enter examination title">
+
+                    <label>Course</label>
+                    <select id="examCourse"></select>
+
+                    <label>Exam Type</label>
+                    <select id="examType" onchange="changeExamType()">
+                        <option value="mcq">MCQ Examination</option>
+                        <option value="descriptive">Descriptive Examination</option>
+                    </select>
+
+                    <label>Duration in Minutes</label>
+                    <input type="number" id="examDuration" value="10" min="1">
+
+                    <div id="mcqBuilder">
+                        <h3>MCQ Questions</h3>
+                        <div id="mcqQuestions"></div>
+                        <button type="button" onclick="addMCQQuestion()">Add MCQ Question</button>
+                    </div>
+
+                    <div id="descriptiveBuilder" class="hidden">
+                        <h3>Descriptive Questions</h3>
+                        <p class="muted">Enter long-answer questions and the maximum marks for each question.</p>
+                        <div id="descriptiveQuestions"></div>
+                        <button type="button" onclick="addDescriptiveQuestion()">Add Descriptive Question</button>
+                    </div>
+
+                    <hr>
+                    <button onclick="publishExam()">Publish Examination</button>
+                </div>
+
+                <div id="examList"></div>
+            </div>
+
+            <div id="attemptArea" class="card hidden">
+                <h2 id="attemptTitle"></h2>
+                <p id="attemptDescription"></p>
+                <div id="examTimer" class="timer"></div>
+                <div id="attemptQuestions"></div>
+                <button onclick="submitExam()">Submit Examination</button>
+            </div>
+        </section>
+
+        <section id="submissions" class="hidden">
+            <div class="card">
+                <h2 id="submissionHeading">Submissions and Results</h2>
+                <div id="submissionList"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+const STORAGE_KEY = "nexora_complete_portal_v2";
+
+function initialData(){
+    return {
+        users:[
+            {email:"faculty@nexora.com",password:"1234",role:"faculty"},
+            {email:"student@nexora.com",password:"1234",role:"student"}
+        ],
+
+        courses:[
+            {
+                id:1,
+                title:"HTML and CSS Fundamentals",
+                description:"Learn HTML structure, web page design, CSS styling and responsive layouts."
+            },
+            {
+                id:2,
+                title:"JavaScript Programming",
+                description:"Learn JavaScript variables, functions, events, DOM manipulation and validation."
+            },
+            {
+                id:3,
+                title:"Python Programming",
+                description:"Learn Python syntax, data types, conditions, loops, functions and basic programming."
+            }
+        ],
+
+        materials:[
+            {
+                id:101,
+                courseId:1,
+                title:"HTML Introduction and Tutorial",
+                type:"link",
+                url:"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+            },
+            {
+                id:102,
+                courseId:1,
+                title:"CSS Styling Guide",
+                type:"link",
+                url:"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics"
+            },
+            {
+                id:103,
+                courseId:2,
+                title:"JavaScript Tutorial",
+                type:"link",
+                url:"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+            },
+            {
+                id:104,
+                courseId:3,
+                title:"Python Official Tutorial",
+                type:"link",
+                url:"https://docs.python.org/3/tutorial/"
+            }
+        ],
+
+        exams:[
+            {
+                id:201,
+                title:"HTML and CSS Practice Test",
+                courseId:1,
+                type:"mcq",
+                duration:5,
+                questions:[
+                    {
+                        question:"Which HTML tag is used to create a paragraph?",
+                        options:["<p>","<h1>","<div>","<br>"],
+                        answer:0
+                    },
+                    {
+                        question:"Which CSS property changes text color?",
+                        options:["font-size","color","background","margin"],
+                        answer:1
+                    },
+                    {
+                        question:"Which tag creates a hyperlink?",
+                        options:["<img>","<link>","<a>","<p>"],
+                        answer:2
+                    }
+                ]
+            },
+            {
+                id:202,
+                title:"JavaScript Descriptive Test",
+                courseId:2,
+                type:"descriptive",
+                duration:15,
+                questions:[
+                    {
+                        question:"Explain JavaScript and describe any four important features.",
+                        marks:10
+                    },
+                    {
+                        question:"Explain the difference between var, let and const with examples.",
+                        marks:10
+                    }
+                ]
+            },
+            {
+                id:203,
+                title:"Python Programming Descriptive Exam",
+                courseId:3,
+                type:"descriptive",
+                duration:20,
+                questions:[
+                    {
+                        question:"Explain the different data types in Python with suitable examples.",
+                        marks:10
+                    },
+                    {
+                        question:"Explain the use of loops in Python. Write examples for for loop and while loop.",
+                        marks:10
+                    }
+                ]
+            }
+        ],
+
+        submissions:[]
+    };
+}
+
+let data;
+
+try{
+    data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(!data || !data.users || !data.exams) data = initialData();
+}catch(e){
+    data = initialData();
+}
+
+function saveData(){
+    try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    }catch(e){
+        alert("Browser storage is full. Try using smaller PDF files or external links.");
+    }
+}
+
+let currentUser = null;
+let activeExam = null;
+let timerInterval = null;
+let timeLeft = 0;
+
+function isFaculty(){
+    return currentUser && currentUser.role === "faculty";
+}
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,function(ch){
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
+        }[ch];
+    });
+}
+
+function login(){
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+
+    const user = data.users.find(u =>
+        u.email === email &&
+        u.password === password &&
+        u.role === role
+    );
+
+    if(!user){
+        document.getElementById("loginMessage").innerText =
+            "Invalid login details. Please try again.";
+        return;
+    }
+
+    currentUser = user;
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("portal").classList.remove("hidden");
+
+    document.getElementById("welcome").innerText =
+        "Logged in as " + currentUser.email + " (" + currentUser.role + ")";
+
+    document.getElementById("courseForm").classList.toggle("hidden",!isFaculty());
+    document.getElementById("materialForm").classList.toggle("hidden",!isFaculty());
+    document.getElementById("examForm").classList.toggle("hidden",!isFaculty());
+
+    refreshAll();
+    showPage("dashboard");
+}
+
+function registerStudent(){
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    if(!email || !password){
+        alert("Enter an email and password.");
+        return;
+    }
+
+    if(data.users.some(u => u.email === email)){
+        alert("This email is already registered.");
+        return;
+    }
+
+    data.users.push({email,password,role:"student"});
+    saveData();
+
+    alert("Registration successful. You can now login as a student.");
+}
+
+function logout(){
+    clearInterval(timerInterval);
+    currentUser = null;
+    activeExam = null;
+
+    document.getElementById("portal").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function showPage(page){
+    document.querySelectorAll("main section").forEach(section =>
+        section.classList.add("hidden")
+    );
+
+    document.getElementById(page).classList.remove("hidden");
+
+    if(page === "dashboard") renderDashboard();
+    if(page === "courses") renderCourses();
+    if(page === "materials") renderMaterials();
+    if(page === "exams") renderExams();
+    if(page === "submissions") renderSubmissions();
+}
+
+function refreshAll(){
+    updateCourseDropdowns();
+    renderDashboard();
+    renderCourses();
+    renderMaterials();
+    renderExams();
+    renderSubmissions();
+}
+
+function renderDashboard(){
+    document.getElementById("dashboardInfo").innerHTML = `
+        <p><b>Available Courses:</b> ${data.courses.length}</p>
+        <p><b>Study Materials:</b> ${data.materials.length}</p>
+        <p><b>Published Examinations:</b> ${data.exams.length}</p>
+        <p><b>Your Role:</b> ${isFaculty() ? "Faculty" : "Student"}</p>
+    `;
+}
+
+function addCourse(){
+    const title = document.getElementById("courseTitle").value.trim();
+    const description = document.getElementById("courseDescription").value.trim();
+
+    if(!title || !description){
+        alert("Enter the course name and description.");
+        return;
+    }
+
+    data.courses.push({
+        id:Date.now(),
+        title,
+        description
+    });
+
+    saveData();
+    document.getElementById("courseTitle").value = "";
+    document.getElementById("courseDescription").value = "";
+
+    refreshAll();
+    alert("Course added successfully.");
+}
+
+function renderCourses(){
+    document.getElementById("courseList").innerHTML =
+        data.courses.map(c => `
+            <div class="card">
+                <span class="tag">COURSE</span>
+                <h3>${escapeHTML(c.title)}</h3>
+                <p>${escapeHTML(c.description)}</p>
+                ${isFaculty()
+                    ? `<button class="danger" onclick="deleteCourse(${c.id})">Delete Course</button>`
+                    : ""}
+            </div>
+        `).join("") || "No courses available.";
+}
+
+function deleteCourse(id){
+    if(!confirm("Delete this course and its related materials and exams?")) return;
+
+    data.courses = data.courses.filter(c => c.id !== id);
+    data.materials = data.materials.filter(m => m.courseId !== id);
+    data.exams = data.exams.filter(e => e.courseId !== id);
+
+    saveData();
+    refreshAll();
+}
+
+function updateCourseDropdowns(){
+    ["materialCourse","examCourse"].forEach(id => {
+        const select = document.getElementById(id);
+        if(!select) return;
+
+        const previous = select.value;
+
+        select.innerHTML = data.courses.map(c =>
+            `<option value="${c.id}">${escapeHTML(c.title)}</option>`
+        ).join("");
+
+        if(data.courses.some(c => String(c.id) === previous)){
+            select.value = previous;
+        }
+    });
+}
+
+function changeMaterialType(){
+    const type = document.getElementById("materialType").value;
+    document.getElementById("linkField").classList.toggle("hidden",type !== "link");
+    document.getElementById("pdfField").classList.toggle("hidden",type !== "pdf");
+}
+
+function addMaterial(){
+    const courseId = Number(document.getElementById("materialCourse").value);
+    const title = document.getElementById("materialTitle").value.trim();
+    const type = document.getElementById("materialType").value;
+
+    if(!courseId || !title){
+        alert("Select a course and enter a material title.");
+        return;
+    }
+
+    if(type === "link"){
+        const url = document.getElementById("materialUrl").value.trim();
+
+        if(!url || !/^https?:\/\//i.test(url)){
+            alert("Enter a valid link starting with http:// or https://");
+            return;
+        }
+
+        data.materials.push({
+            id:Date.now(),
+            courseId,
+            title,
+            type:"link",
+            url
+        });
+
+        finishMaterial();
+    }else{
+        const file = document.getElementById("materialFile").files[0];
+
+        if(!file || file.type !== "application/pdf"){
+            alert("Please select a PDF file.");
+            return;
+        }
+
+        if(file.size > 1500000){
+            alert("Please choose a PDF smaller than 1.5 MB for this browser demo.");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(){
+            data.materials.push({
+                id:Date.now(),
+                courseId,
+                title,
+                type:"pdf",
+                url:reader.result
+            });
+
+            finishMaterial();
+        };
+
+        reader.readAsDataURL(file);
+    }
+}
+
+function finishMaterial(){
+    saveData();
+
+    document.getElementById("materialTitle").value = "";
+    document.getElementById("materialUrl").value = "";
+    document.getElementById("materialFile").value = "";
+
+    renderMaterials();
+    alert("Study material added successfully.");
+}
+
+function renderMaterials(){
+    document.getElementById("materialList").innerHTML =
+        data.materials.map(m => {
+            const course = data.courses.find(c => c.id === m.courseId);
+
+            return `
+                <div class="card">
+                    <span class="tag">${m.type === "pdf" ? "PDF MATERIAL" : "ONLINE RESOURCE"}</span>
+                    <h3>${escapeHTML(m.title)}</h3>
+                    <p>Course: ${escapeHTML(course ? course.title : "Course")}</p>
+                    <a href="${m.url}" target="_blank" rel="noopener">Open Study Material</a>
+                    ${isFaculty()
+                        ? `<br><button class="danger" onclick="deleteMaterial(${m.id})">Delete Material</button>`
+                        : ""}
+                </div>
+            `;
+        }).join("") || "No study materials available.";
+}
+
+function deleteMaterial(id){
+    data.materials = data.materials.filter(m => m.id !== id);
+    saveData();
+    renderMaterials();
+}
+
+function changeExamType(){
+    const type = document.getElementById("examType").value;
+
+    document.getElementById("mcqBuilder").classList.toggle("hidden",type !== "mcq");
+    document.getElementById("descriptiveBuilder").classList.toggle("hidden",type !== "descriptive");
+}
+
+function addMCQQuestion(){
+    const area = document.getElementById("mcqQuestions");
+    const number = area.children.length + 1;
+
+    area.insertAdjacentHTML("beforeend",`
+        <div class="card">
+            <h4>MCQ Question ${number}</h4>
+            <input class="mcq-text" placeholder="Enter question">
+            <input class="mcq-option" placeholder="Option A">
+            <input class="mcq-option" placeholder="Option B">
+            <input class="mcq-option" placeholder="Option C">
+            <input class="mcq-option" placeholder="Option D">
+
+            <label>Correct Answer</label>
+            <select class="mcq-answer">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+            </select>
+        </div>
+    `);
+}
+
+function addDescriptiveQuestion(){
+    const area = document.getElementById("descriptiveQuestions");
+    const number = area.children.length + 1;
+
+    area.insertAdjacentHTML("beforeend",`
+        <div class="card">
+            <h4>Descriptive Question ${number}</h4>
+            <textarea class="desc-text" placeholder="Enter descriptive question"></textarea>
+            <label>Maximum Marks</label>
+            <input type="number" class="desc-marks" value="10" min="1">
+        </div>
+    `);
+}
+
+function publishExam(){
+    const title = document.getElementById("examTitle").value.trim();
+    const courseId = Number(document.getElementById("examCourse").value);
+    const type = document.getElementById("examType").value;
+    const duration = Number(document.getElementById("examDuration").value);
+
+    if(!title || !courseId || duration < 1){
+        alert("Enter a title, select a course and provide a valid duration.");
+        return;
+    }
+
+    let questions = [];
+
+    if(type === "mcq"){
+        const cards = [...document.querySelectorAll("#mcqQuestions .card")];
+
+        questions = cards.map(card => ({
+            question:card.querySelector(".mcq-text").value.trim(),
+            options:[...card.querySelectorAll(".mcq-option")].map(x => x.value.trim()),
+            answer:Number(card.querySelector(".mcq-answer").value)
+        }));
+
+        if(!questions.length || questions.some(q =>
+            !q.question || q.options.some(o => !o)
+        )){
+            alert("Add at least one complete MCQ question with all four options.");
+            return;
+        }
+    }else{
+        const cards = [...document.querySelectorAll("#descriptiveQuestions .card")];
+
+        questions = cards.map(card => ({
+            question:card.querySelector(".desc-text").value.trim(),
+            marks:Number(card.querySelector(".desc-marks").value)
+        }));
+
+        if(!questions.length || questions.some(q =>
+            !q.question || q.marks < 1
+        )){
+            alert("Add at least one descriptive question and valid marks.");
+            return;
+        }
+    }
+
+    data.exams.push({
+        id:Date.now(),
+        title,
+        courseId,
+        type,
+        duration,
+        questions
+    });
+
+    saveData();
+
+    document.getElementById("examTitle").value = "";
+    document.getElementById("mcqQuestions").innerHTML = "";
+    document.getElementById("descriptiveQuestions").innerHTML = "";
+
+    addMCQQuestion();
+    addDescriptiveQuestion();
+
+    alert("Examination published successfully. Students can now view it.");
+
+    renderExams();
+}
+
+function renderExams(){
+    document.getElementById("examList").innerHTML =
+        data.exams.map(exam => {
+            const course = data.courses.find(c => c.id === exam.courseId);
+            const alreadySubmitted = data.submissions.some(s =>
+                s.examId === exam.id && s.email === currentUser.email
+            );
+
+            return `
+                <div class="card">
+                    <span class="tag">${exam.type === "mcq" ? "MCQ EXAM" : "DESCRIPTIVE EXAM"}</span>
+                    <h3>${escapeHTML(exam.title)}</h3>
+                    <p>Course: ${escapeHTML(course ? course.title : "Course")}</p>
+                    <p>Duration: ${exam.duration} minutes</p>
+                    <p>Questions: ${exam.questions.length}</p>
+
+                    ${isFaculty()
+                        ? `<span class="success">Published</span>
+                           <button class="danger" onclick="deleteExam(${exam.id})">Delete Exam</button>`
+                        : alreadySubmitted
+                            ? `<span class="success">Submitted</span>`
+                            : `<button onclick="startExam(${exam.id})">View and Start Exam</button>`
+                    }
+                </div>
+            `;
+        }).join("") || "No examinations have been published yet.";
+}
+
+function deleteExam(id){
+    if(!confirm("Delete this examination?")) return;
+
+    data.exams = data.exams.filter(e => e.id !== id);
+    saveData();
+    renderExams();
+}
+
+function startExam(id){
+    activeExam = data.exams.find(e => e.id === id);
+
+    if(!activeExam) return;
+
+    const alreadySubmitted = data.submissions.some(s =>
+        s.examId === id && s.email === currentUser.email
+    );
+
+    if(alreadySubmitted){
+        alert("You have already submitted this examination.");
+        return;
+    }
+
+    document.getElementById("attemptArea").classList.remove("hidden");
+    document.getElementById("attemptTitle").innerText = activeExam.title;
+
+    document.getElementById("attemptDescription").innerText =
+        activeExam.type === "mcq"
+            ? "Select one correct answer for each question."
+            : "Write your answers in the spaces provided below.";
+
+    if(activeExam.type === "mcq"){
+        document.getElementById("attemptQuestions").innerHTML =
+            activeExam.questions.map((q,i) => `
+                <div class="question">
+                    <h3>${i+1}. ${escapeHTML(q.question)}</h3>
+                    ${q.options.map((option,j) => `
+                        <label class="option">
+                            <input type="radio" name="answer${i}" value="${j}">
+                            ${String.fromCharCode(65+j)}. ${escapeHTML(option)}
+                        </label>
+                    `).join("")}
+                </div>
+            `).join("");
+    }else{
+        document.getElementById("attemptQuestions").innerHTML =
+            activeExam.questions.map((q,i) => `
+                <div class="question">
+                    <h3>${i+1}. ${escapeHTML(q.question)}</h3>
+                    <p>Maximum Marks: ${q.marks}</p>
+                    <textarea id="writtenAnswer${i}" placeholder="Type your descriptive answer here..."></textarea>
+                </div>
+            `).join("");
+    }
+
+    showPage("exams");
+    document.getElementById("attemptArea").classList.remove("hidden");
+
+    timeLeft = activeExam.duration * 60;
+    updateExamTimer();
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(function(){
+        timeLeft--;
+        updateExamTimer();
+
+        if(timeLeft <= 0){
+            submitExam(true);
+        }
+    },1000);
+}
+
+function updateExamTimer(){
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+
+    document.getElementById("examTimer").innerText =
+        "Time Remaining: " + minutes + ":" + String(seconds).padStart(2,"0");
+}
+
+function submitExam(autoSubmitted=false){
+    if(!activeExam) return;
+
+    if(!autoSubmitted && !confirm("Are you sure you want to submit this examination?")){
+        return;
+    }
+
+    clearInterval(timerInterval);
+
+    let submission = {
+        id:Date.now(),
+        examId:activeExam.id,
+        examTitle:activeExam.title,
+        email:currentUser.email,
+        type:activeExam.type,
+        date:new Date().toLocaleString(),
+        answers:[],
+        score:null,
+        total:0,
+        feedback:"",
+        graded:false,
+        autoSubmitted
+    };
+
+    if(activeExam.type === "mcq"){
+        let score = 0;
+
+        activeExam.questions.forEach((q,i) => {
+            const selected = document.querySelector(
+                `input[name="answer${i}"]:checked`
+            );
+
+            const answer = selected ? Number(selected.value) : -1;
+            submission.answers.push(answer);
+
+            if(answer === q.answer) score++;
+        });
+
+        submission.score = score;
+        submission.total = activeExam.questions.length;
+        submission.graded = true;
+    }else{
+        let total = 0;
+
+        activeExam.questions.forEach((q,i) => {
+            const answer = document.getElementById("writtenAnswer"+i).value.trim();
+
+            submission.answers.push(answer);
+            total += q.marks;
+        });
+
+        submission.total = total;
+    }
+
+    data.submissions.push(submission);
+    saveData();
+
+    document.getElementById("attemptArea").classList.add("hidden");
+
+    const message = activeExam.type === "mcq"
+        ? "Your score: " + submission.score + "/" + submission.total
+        : "Your descriptive answers have been submitted. Faculty will evaluate them.";
+
+    activeExam = null;
+
+    alert((autoSubmitted ? "Time expired. " : "") + message);
+
+    renderExams();
+    renderSubmissions();
+    showPage("submissions");
+}
+
+function renderSubmissions(){
+    const list = document.getElementById("submissionList");
+
+    if(isFaculty()){
+        const submissions = data.submissions;
+
+        list.innerHTML = submissions.map(s => {
+            const exam = data.exams.find(e => e.id === s.examId);
+
+            if(s.type === "descriptive"){
+                return `
+                    <div class="card">
+                        <span class="tag">DESCRIPTIVE SUBMISSION</span>
+                        <h3>${escapeHTML(s.examTitle)}</h3>
+                        <p><b>Student:</b> ${escapeHTML(s.email)}</p>
+                        <p><b>Submitted:</b> ${escapeHTML(s.date)}</p>
+
+                        ${s.answers.map((answer,i) => `
+                            <div class="question">
+                                <h4>Question ${i+1}</h4>
+                                <p>${escapeHTML(exam ? exam.questions[i].question : "Question")}</p>
+                                <p><b>Student Answer:</b></p>
+                                <p>${escapeHTML(answer).replace(/\n/g,"<br>") || "No answer provided"}</p>
+                                <p>Maximum Marks: ${exam ? exam.questions[i].marks : "-"}</p>
+                            </div>
+                        `).join("")}
+
+                        <h4>Evaluate Descriptive Exam</h4>
+                        <label>Marks awarded for each question</label>
+                        ${s.answers.map((answer,i) => `
+                            <label>Question ${i+1}</label>
+                            <input type="number" min="0"
+                                max="${exam ? exam.questions[i].marks : s.total}"
+                                id="mark_${s.id}_${i}"
+                                value="${s.marks ? s.marks[i] : 0}">
+                        `).join("")}
+
+                        <label>Faculty Feedback</label>
+                        <textarea id="feedback_${s.id}" placeholder="Enter feedback">${escapeHTML(s.feedback)}</textarea>
+
+                        <button onclick="gradeSubmission(${s.id})">
+                            Save Marks and Feedback
+                        </button>
+
+                        ${s.graded
+                            ? `<p class="success">Evaluated: ${s.score}/${s.total}</p>`
+                            : `<p class="muted">Awaiting evaluation</p>`
+                        }
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="card">
+                    <span class="tag">MCQ RESULT</span>
+                    <h3>${escapeHTML(s.examTitle)}</h3>
+                    <p>Student: ${escapeHTML(s.email)}</p>
+                    <p>Score: ${s.score}/${s.total}</p>
+                    <p>Percentage: ${((s.score/s.total)*100).toFixed(2)}%</p>
+                    <p>Submitted: ${escapeHTML(s.date)}</p>
+                </div>
+            `;
+        }).join("") || "No student submissions yet.";
+
+    }else{
+        const submissions = data.submissions.filter(s =>
+            s.email === currentUser.email
+        );
+
+        list.innerHTML = submissions.map(s => `
+            <div class="card">
+                <h3>${escapeHTML(s.examTitle)}</h3>
+                <p>Exam Type: ${s.type === "mcq" ? "MCQ" : "Descriptive"}</p>
+                <p>Submitted: ${escapeHTML(s.date)}</p>
+
+                ${s.graded
+                    ? `<h3 class="success">Marks: ${s.score}/${s.total}</h3>`
+                    : `<p class="muted">Your descriptive answers are waiting for faculty evaluation.</p>`
+                }
+
+                ${s.feedback
+                    ? `<p><b>Faculty Feedback:</b> ${escapeHTML(s.feedback)}</p>`
+                    : ""
+                }
+
+                ${s.type === "mcq"
+                    ? `<p>Percentage: ${((s.score/s.total)*100).toFixed(2)}%</p>`
+                    : ""
+                }
+            </div>
+        `).join("") || "You have not submitted any examinations yet.";
+    }
+}
+
+function gradeSubmission(id){
+    const submission = data.submissions.find(s => s.id === id);
+    if(!submission) return;
+
+    const exam = data.exams.find(e => e.id === submission.examId);
+    if(!exam) return alert("The original exam is no longer available.");
+
+    let marks = [];
+    let totalMarks = 0;
+
+    for(let i=0;i<exam.questions.length;i++){
+        const input = document.getElementById(`mark_${id}_${i}`);
+        const mark = Number(input.value);
+        const maximum = exam.questions[i].marks;
+
+        if(!Number.isFinite(mark) || mark < 0 || mark > maximum){
+            alert("Enter valid marks between 0 and " + maximum + " for Question " + (i+1));
+            return;
+        }
+
+        marks.push(mark);
+        totalMarks += mark;
+    }
+
+    submission.marks = marks;
+    submission.score = totalMarks;
+    submission.total = exam.questions.reduce((sum,q) => sum + q.marks,0);
+    submission.feedback = document.getElementById("feedback_"+id).value.trim();
+    submission.graded = true;
+
+    saveData();
+    renderSubmissions();
+
+    alert("Marks and feedback saved successfully.");
+}
+
+// Initial question fields for faculty.
+addMCQQuestion();
+addDescriptiveQuestion();
+changeExamType();
+saveData();
+
+</script>
+</body>
+</html>

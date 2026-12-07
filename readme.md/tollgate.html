@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyToll - Smart Toll Payment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5ff;color:#252747}
+header{background:linear-gradient(110deg,#30246b,#6654c8);color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:27px}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+button{border:0;padding:10px 14px;border-radius:8px;background:#6555c7;color:white;cursor:pointer;margin:3px;font-weight:bold}
+button:hover{opacity:.85;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.navbtn{background:#ffffff22;color:white}
+.hero{padding:55px 7%;background:linear-gradient(120deg,#30246b,#7867db);color:white}
+.hero h2{font-size:38px;margin:0 0 12px}
+.hero p{font-size:17px;max-width:650px;line-height:1.6}
+.hero button{background:#ffbd59;color:#30246b;padding:13px 22px}
+.container{padding:25px 6%;min-height:420px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.card,.panel{background:white;border-radius:13px;padding:20px;margin:12px 0;box-shadow:0 4px 15px #30246b12}
+.card{border-top:4px solid #7867db}
+.card h3{color:#5142a4}
+.stat{background:linear-gradient(135deg,#eeeaff,#fff);padding:20px;border-radius:12px}
+.stat h2{color:#5544b0;margin:5px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d9d6ef;border-radius:8px;font-size:14px}
+label{font-weight:bold;font-size:14px}
+h2{color:#42358c}
+h3{color:#5142a4}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:white}
+th,td{padding:11px;border:1px solid #e5e2f3;text-align:left}
+th{background:#eeeaff;color:#42358c}
+.tablewrap{overflow-x:auto}
+.badge{display:inline-block;background:#e9e5ff;color:#5142a4;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+.green{background:#dcf8e8;color:#187442}
+.orange{background:#fff0d6;color:#9a5b00}
+.red{background:#ffe1e1;color:#a72c2c}
+footer{background:#30246b;color:white;text-align:center;padding:22px}
+hr{border:0;border-top:1px solid #eee}
+#qrcode{margin:15px auto;width:max-content;padding:12px;background:white}
+.small{font-size:12px;color:#777}
+.notice{background:#fff4d9;border-left:4px solid #f3b83f;padding:12px;border-radius:5px}
+.success{color:#187442}
+.danger{background:#d94c5a}
+@media(max-width:650px){
+ header{display:block}
+ nav{margin-top:12px}
+ .hero h2{font-size:28px}
+ .container{padding:18px 4%}
+ table{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🚘 EasyToll</h1>
+<nav>
+<button class="navbtn" onclick="home()">Home</button>
+<button class="navbtn" onclick="showLogin()">User Login</button>
+<button class="navbtn" onclick="showRegister()">Register</button>
+<button class="navbtn" onclick="showAdminLogin()">Admin</button>
+<button class="navbtn" onclick="showGateLogin()">Toll Gate</button>
+<button class="navbtn" onclick="logout()">Logout</button>
+</nav>
+</header>
+
+<div class="hero" id="hero">
+<h2>Travel More. Wait Less.</h2>
+<p>Pay your toll charges in advance, manage your digital toll passes and enjoy a faster journey through toll gates with EasyToll.</p>
+<button onclick="showRegister()">Get Started</button>
+<button onclick="showLogin()">User Login</button>
+</div>
+
+<main class="container">
+
+<section id="homePage">
+<h2>Welcome to EasyToll</h2>
+<p>Your smart digital solution for convenient toll payments.</p>
+<div class="grid">
+<div class="card"><h3>💳 Digital Wallet</h3><p>Add money and pay toll charges online.</p></div>
+<div class="card"><h3>🎫 E-Toll Ticket</h3><p>Purchase toll tickets before starting your journey.</p></div>
+<div class="card"><h3>📱 QR Pass</h3><p>Generate QR codes for quick toll verification.</p></div>
+<div class="card"><h3>🛣️ Fast Travel</h3><p>Reduce waiting time at toll booths.</p></div>
+</div>
+<div class="panel">
+<h2>Available Toll Gates</h2>
+<div id="publicTolls" class="grid"></div>
+</div>
+<div class="notice">Demo website: wallet payments and toll transactions are simulated. No real money is transferred.</div>
+</section>
+
+<section id="registerPage" class="hidden">
+<div class="panel" style="max-width:500px;margin:auto">
+<h2>Create Your Account</h2>
+<label>Full Name</label><input id="regName" placeholder="Enter your name">
+<label>Email</label><input id="regEmail" type="email" placeholder="Enter email">
+<label>Phone Number</label><input id="regPhone" placeholder="Enter phone number">
+<label>Password</label><input id="regPassword" type="password" placeholder="Create password">
+<button onclick="register()">Create Account</button>
+</div>
+</section>
+
+<section id="loginPage" class="hidden">
+<div class="panel" style="max-width:450px;margin:auto">
+<h2>User Login</h2>
+<label>Email</label><input id="userEmail" type="email" placeholder="Email">
+<label>Password</label><input id="userPassword" type="password" placeholder="Password">
+<button onclick="userLogin()">Login</button>
+<p>New user? <a href="#" onclick="showRegister()">Register here</a></p>
+</div>
+</section>
+
+<section id="userPage" class="hidden">
+<h2>User Dashboard</h2>
+<p id="welcomeUser"></p>
+<div class="grid">
+<div class="stat"><p>Wallet Balance</p><h2 id="walletBalance">₹0</h2></div>
+<div class="stat"><p>My Toll Passes</p><h2 id="passCount">0</h2></div>
+<div class="stat"><p>My Tickets</p><h2 id="ticketCount">0</h2></div>
+<div class="stat"><p>Total Transactions</p><h2 id="transactionCount">0</h2></div>
+</div>
+
+<div class="grid">
+<div class="panel">
+<h3>💰 Add Money to Wallet</h3>
+<label>Amount (₹)</label>
+<input id="addAmount" type="number" min="1" placeholder="Enter amount">
+<button onclick="addMoney()">Add Money</button>
+</div>
+
+<div class="panel">
+<h3>🎫 Buy Toll E-Ticket</h3>
+<label>Select Toll Gate</label>
+<select id="ticketToll"></select>
+<label>Vehicle Number</label>
+<input id="ticketVehicle" placeholder="Example: TN01AB1234">
+<button onclick="buyTicket()">Buy E-Ticket</button>
+</div>
+
+<div class="panel">
+<h3>🪪 Apply for New Toll Pass</h3>
+<label>Select Toll Gate</label>
+<select id="passToll"></select>
+<label>Vehicle Number</label>
+<input id="passVehicle" placeholder="Vehicle registration number">
+<label>Vehicle Type</label>
+<select id="vehicleType">
+<option>Car</option><option>Bike</option><option>Bus</option><option>Truck</option><option>Van</option>
+</select>
+<label>Pass Duration</label>
+<select id="passDuration">
+<option value="30">Monthly - 30 Days</option>
+<option value="90">Quarterly - 90 Days</option>
+<option value="365">Yearly - 365 Days</option>
+</select>
+<button onclick="applyPass()">Apply for Pass</button>
+</div>
+
+<div class="panel">
+<h3>🔄 Renew Toll Pass</h3>
+<label>Select Your Pass</label>
+<select id="renewPass"></select>
+<button onclick="renewPass()">Renew Pass</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>My Toll Passes</h3>
+<div id="myPasses"></div>
+</div>
+
+<div class="panel">
+<h3>My E-Tickets</h3>
+<div id="myTickets"></div>
+</div>
+
+<div class="panel">
+<h3>Transaction History</h3>
+<div id="myTransactions"></div>
+</div>
+
+<div class="panel">
+<h3>My Travel Notifications</h3>
+<div id="myNotifications"></div>
+</div>
+</section>
+
+<section id="qrPage" class="hidden">
+<div class="panel" style="max-width:500px;margin:auto;text-align:center">
+<h2>My Digital QR Code</h2>
+<p id="qrDescription"></p>
+<div id="qrcode"></div>
+<p id="qrId"></p>
+<button onclick="showUserDashboard()">Back to Dashboard</button>
+</div>
+</section>
+
+<section id="adminLoginPage" class="hidden">
+<div class="panel" style="max-width:450px;margin:auto">
+<h2>Admin Login</h2>
+<label>Username</label><input id="adminName" placeholder="Admin username">
+<label>Password</label><input id="adminPass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login as Admin</button>
+</div>
+</section>
+
+<section id="adminPage" class="hidden">
+<h2>Admin Dashboard</h2>
+<div class="grid">
+<div class="stat"><p>Registered Users</p><h2 id="aUsers">0</h2></div>
+<div class="stat"><p>Toll Pass Applications</p><h2 id="aPasses">0</h2></div>
+<div class="stat"><p>E-Tickets</p><h2 id="aTickets">0</h2></div>
+<div class="stat"><p>Toll Gates</p><h2 id="aTolls">0</h2></div>
+</div>
+
+<div class="panel">
+<h3>Manage Users</h3>
+<div id="adminUsers"></div>
+</div>
+
+<div class="panel">
+<h3>Approve / Reject Toll Pass Applications</h3>
+<div id="adminPasses"></div>
+</div>
+
+<div class="panel">
+<h3>Manage Toll Gates</h3>
+<div id="adminTolls"></div>
+</div>
+
+<div class="panel">
+<h3>Create New Toll Details</h3>
+<label>Toll Gate Name</label><input id="newTollName" placeholder="Toll gate name">
+<label>Location</label><input id="newTollLocation" placeholder="Toll gate location">
+<label>Car Toll Fee (₹)</label><input id="newCarFee" type="number" placeholder="Example: 100">
+<label>Bike Toll Fee (₹)</label><input id="newBikeFee" type="number" placeholder="Example: 30">
+<label>Bus / Truck Fee (₹)</label><input id="newHeavyFee" type="number" placeholder="Example: 200">
+<label>Monthly Pass Fee (₹)</label><input id="newPassFee" type="number" placeholder="Example: 500">
+<button onclick="createToll()">Create Toll Details</button>
+</div>
+
+<div class="panel">
+<h3>All E-Tickets</h3>
+<div id="adminTickets"></div>
+</div>
+</section>
+
+<section id="gateLoginPage" class="hidden">
+<div class="panel" style="max-width:450px;margin:auto">
+<h2>🛣️ Toll Gate Login</h2>
+<label>Gate Username</label><input id="gateName" placeholder="gate">
+<label>Password</label><input id="gatePassword" type="password" placeholder="Password">
+<button onclick="gateLogin()">Login to Toll Gate</button>
+</div>
+</section>
+
+<section id="gatePage" class="hidden">
+<h2>🛣️ Toll Gate Verification Dashboard</h2>
+<div class="panel">
+<h3>Scan QR Code</h3>
+<p>Allow camera access to scan a pass or ticket QR code.</p>
+<video id="camera" width="100%" height="250" autoplay playsinline style="background:#222;border-radius:10px"></video>
+<br>
+<button onclick="startScan()">Start Camera Scan</button>
+<button onclick="stopScan()">Stop Camera</button>
+<p class="small">Camera scanning requires browser support and HTTPS or localhost.</p>
+</div>
+
+<div class="panel">
+<h3>Manual QR / Pass ID Verification</h3>
+<input id="verifyId" placeholder="Enter Pass ID or Ticket ID">
+<button onclick="verifyCode()">Verify ID</button>
+<div id="verificationResult"></div>
+</div>
+
+<div class="panel">
+<h3>Recent Toll Gate Transactions</h3>
+<div id="gateHistory"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<h3>🚘 EasyToll</h3>
+<p>Smart Toll Payments | Digital Passes | Faster Journeys</p>
+<p>© 2026 EasyToll. Demo application.</p>
+</footer>
+
+<script>
+const defaultTolls=[
+{id:1,name:"Chennai Bypass Toll Plaza",location:"Chennai, Tamil Nadu",car:100,bike:30,heavy:200,pass:500},
+{id:2,name:"Sriperumbudur Toll Plaza",location:"Sriperumbudur, Tamil Nadu",car:90,bike:25,heavy:180,pass:450},
+{id:3,name:"Vandalur Toll Plaza",location:"Vandalur, Tamil Nadu",car:80,bike:20,heavy:160,pass:400}
+];
+
+function read(key,defaultValue){
+ try{
+  let v=localStorage.getItem("easy_"+key);
+  return v===null?defaultValue:JSON.parse(v);
+ }catch(e){return defaultValue;}
+}
+function save(key,value){
+ localStorage.setItem("easy_"+key,JSON.stringify(value));
+}
+
+let users=read("users",[]);
+let tolls=read("tolls",defaultTolls);
+let passes=read("passes",[]);
+let tickets=read("tickets",[]);
+let transactions=read("transactions",[]);
+let notifications=read("notifications",[]);
+let currentUser=read("currentUser",null);
+let role=sessionStorage.getItem("easyRole")||"";
+let gateTransactions=read("gateTransactions",[]);
+let cameraStream=null,scanTimer=null;
+
+function saveAll(){
+ save("users",users);
+ save("tolls",tolls);
+ save("passes",passes);
+ save("tickets",tickets);
+ save("transactions",transactions);
+ save("notifications",notifications);
+ save("gateTransactions",gateTransactions);
+}
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const sections=["homePage","registerPage","loginPage","userPage","qrPage","adminLoginPage","adminPage","gateLoginPage","gatePage"];
+function hideAll(){
+ sections.forEach(id=>document.getElementById(id).classList.add("hidden"));
+ document.getElementById("hero").classList.add("hidden");
+}
+function home(){
+ hideAll();
+ document.getElementById("homePage").classList.remove("hidden");
+ document.getElementById("hero").classList.remove("hidden");
+ renderPublicTolls();
+}
+function showRegister(){hideAll();document.getElementById("registerPage").classList.remove("hidden")}
+function showLogin(){hideAll();document.getElementById("loginPage").classList.remove("hidden")}
+function showAdminLogin(){hideAll();document.getElementById("adminLoginPage").classList.remove("hidden")}
+function showGateLogin(){hideAll();document.getElementById("gateLoginPage").classList.remove("hidden")}
+
+function register(){
+ let name=document.getElementById("regName").value.trim();
+ let email=document.getElementById("regEmail").value.trim().toLowerCase();
+ let phone=document.getElementById("regPhone").value.trim();
+ let password=document.getElementById("regPassword").value;
+ if(!name||!email||!phone||!password){alert("Please fill all details");return}
+ if(users.some(u=>u.email===email)){alert("Email already registered");return}
+ let user={name,email,phone,password,balance:0};
+ users.push(user);
+ saveAll();
+ currentUser=user;
+ role="user";
+ sessionStorage.setItem("easyRole","user");
+ save("currentUser",currentUser);
+ alert("Registration successful!");
+ showUserDashboard();
+}
+
+function userLogin(){
+ let email=document.getElementById("userEmail").value.trim().toLowerCase();
+ let password=document.getElementById("userPassword").value;
+ let user=users.find(u=>u.email===email&&u.password===password);
+ if(!user){alert("Invalid email or password");return}
+ currentUser=user;
+ role="user";
+ sessionStorage.setItem("easyRole","user");
+ save("currentUser",currentUser);
+ alert("Login successful!");
+ showUserDashboard();
+}
+
+function adminLogin(){
+ let u=document.getElementById("adminName").value;
+ let p=document.getElementById("adminPass").value;
+ if(u==="admin"&&p==="admin123"){
+  currentUser=null;role="admin";
+  sessionStorage.setItem("easyRole","admin");
+  localStorage.removeItem("easy_currentUser");
+  showAdminDashboard();
+ }else alert("Invalid admin credentials");
+}
+
+function gateLogin(){
+ let u=document.getElementById("gateName").value;
+ let p=document.getElementById("gatePassword").value;
+ if(u==="gate"&&p==="gate123"){
+  currentUser=null;role="gate";
+  sessionStorage.setItem("easyRole","gate");
+  showGateDashboard();
+ }else alert("Invalid toll gate credentials");
+}
+
+function logout(){
+ stopScan();
+ currentUser=null;role="";
+ sessionStorage.removeItem("easyRole");
+ localStorage.removeItem("easy_currentUser");
+ home();
+}
+
+function requireUser(){
+ if(!currentUser){
+  currentUser=read("currentUser",null);
+ }
+ if(!currentUser){alert("Please login first");showLogin();return false}
+ return true;
+}
+
+function syncUser(){
+ if(!currentUser)return;
+ let latest=users.find(u=>u.email===currentUser.email);
+ if(latest){currentUser=latest;save("currentUser",currentUser)}
+}
+
+function renderPublicTolls(){
+ document.getElementById("publicTolls").innerHTML=tolls.map(t=>`
+ <div class="card"><h3>${safe(t.name)}</h3>
+ <p>📍 ${safe(t.location)}</p><p>Car: ₹${t.car}</p>
+ <p>Bike: ₹${t.bike}</p></div>`).join("");
+}
+
+function showUserDashboard(){
+ if(!requireUser())return;
+ syncUser();
+ hideAll();
+ document.getElementById("userPage").classList.remove("hidden");
+ document.getElementById("welcomeUser").innerHTML="Welcome, <b>"+safe(currentUser.name)+"</b>";
+ updateUserDashboard();
+}
+
+function updateUserDashboard(){
+ syncUser();
+ let minePasses=passes.filter(p=>p.email===currentUser.email);
+ let mineTickets=tickets.filter(t=>t.email===currentUser.email);
+ let mineTransactions=transactions.filter(t=>t.email===currentUser.email);
+ document.getElementById("walletBalance").innerText="₹"+currentUser.balance;
+ document.getElementById("passCount").innerText=minePasses.length;
+ document.getElementById("ticketCount").innerText=mineTickets.length;
+ document.getElementById("transactionCount").innerText=mineTransactions.length;
+
+ document.getElementById("ticketToll").innerHTML=tolls.map(t=>`<option value="${t.id}">${safe(t.name)}</option>`).join("");
+ document.getElementById("passToll").innerHTML=tolls.map(t=>`<option value="${t.id}">${safe(t.name)}</option>`).join("");
+
+ let active=minePasses.filter(p=>p.status==="Approved");
+ document.getElementById("renewPass").innerHTML=active.length?
+ active.map(p=>`<option value="${p.id}">${safe(p.id)} - ${safe(p.tollName)}</option>`).join(""):'<option value="">No approved passes</option>';
+
+ document.getElementById("myPasses").innerHTML=minePasses.length?minePasses.map(p=>`
+ <div class="card">
+ <h3>${safe(p.tollName)}</h3>
+ <p>Pass ID: ${safe(p.id)}</p>
+ <p>Vehicle: ${safe(p.vehicle)}</p>
+ <p>Duration: ${p.days} days</p>
+ <p>Status: <span class="badge ${p.status==="Approved"?"green":p.status==="Rejected"?"red":"orange"}">${safe(p.status)}</span></p>
+ ${p.status==="Approved"?`<button onclick="showQR('${safe(p.id)}','pass')">Get QR Code</button>`:""}
+ </div>`).join(""):"<p>No toll passes applied yet.</p>";
+
+ document.getElementById("myTickets").innerHTML=mineTickets.length?mineTickets.slice().reverse().map(t=>`
+ <div class="card">
+ <h3>${safe(t.tollName)}</h3>
+ <p>Ticket ID: ${safe(t.id)}</p>
+ <p>Vehicle: ${safe(t.vehicle)}</p>
+ <p>Amount: ₹${t.amount}</p>
+ <p>Status: <span class="badge ${t.status==="Active"?"green":"orange"}">${safe(t.status)}</span></p>
+ ${t.status==="Active"?`<button onclick="showQR('${safe(t.id)}','ticket')">Get QR Code</button>`:""}
+ </div>`).join(""):"<p>No tickets purchased.</p>";
+
+ document.getElementById("myTransactions").innerHTML=mineTransactions.length?`
+ <div class="tablewrap"><table><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th></tr>
+ ${mineTransactions.slice().reverse().map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(t.type)}</td><td>${safe(t.details)}</td><td>₹${t.amount}</td></tr>`).join("")}
+ </table></div>`:"<p>No transactions yet.</p>";
+
+ let mineNotices=notifications.filter(n=>n.email===currentUser.email);
+ document.getElementById("myNotifications").innerHTML=mineNotices.length?
+ mineNotices.slice().reverse().map(n=>`<div class="status">🔔 ${safe(n.message)} <span class="small">${safe(n.date)}</span></div>`).join(""):"<p>No notifications.</p>";
+}
+
+function addTransaction(type,details,amount){
+ transactions.push({email:currentUser.email,type,details,amount,date:new Date().toLocaleString()});
+}
+function notify(email,message){
+ notifications.push({email,message,date:new Date().toLocaleString()});
+}
+
+function addMoney(){
+ if(!requireUser())return;
+ let amount=Number(document.getElementById("addAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount");return}
+ syncUser();
+ currentUser.balance+=amount;
+ users=users.map(u=>u.email===currentUser.email?currentUser:u);
+ save("currentUser",currentUser);
+ addTransaction("Wallet Recharge","Money added to wallet",amount);
+ saveAll();
+ document.getElementById("addAmount").value="";
+ alert("₹"+amount+" added to your wallet!");
+ updateUserDashboard();
+}
+
+function buyTicket(){
+ if(!requireUser())return;
+ let toll=tolls.find(t=>t.id===Number(document.getElementById("ticketToll").value));
+ let vehicle=document.getElementById("ticketVehicle").value.trim().toUpperCase();
+ if(!toll||!vehicle){alert("Select toll gate and enter vehicle number");return}
+ let fee=toll.car;
+ if(!confirm("Ticket price: ₹"+fee+". Continue?"))return;
+ syncUser();
+ if(currentUser.balance<fee){alert("Insufficient wallet balance. Please add money.");return}
+ currentUser.balance-=fee;
+ users=users.map(u=>u.email===currentUser.email?currentUser:u);
+ let ticket={id:"ET"+Date.now(),email:currentUser.email,tollId:toll.id,tollName:toll.name,vehicle,amount:fee,status:"Active",created:new Date().toLocaleString()};
+ tickets.push(ticket);
+ addTransaction("E-Ticket Purchase",toll.name,fee);
+ save("currentUser",currentUser);saveAll();
+ alert("E-Ticket purchased! Ticket ID: "+ticket.id);
+ updateUserDashboard();
+ showQR(ticket.id,"ticket");
+}
+
+function applyPass(){
+ if(!requireUser())return;
+ let toll=tolls.find(t=>t.id===Number(document.getElementById("passToll").value));
+ let vehicle=document.getElementById("passVehicle").value.trim().toUpperCase();
+ let type=document.getElementById("vehicleType").value;
+ let days=Number(document.getElementById("passDuration").value);
+ if(!toll||!vehicle){alert("Please select toll and enter vehicle number");return}
+ if(passes.some(p=>p.email===currentUser.email&&p.vehicle===vehicle&&p.tollId===toll.id&&p.status==="Pending")){
+  alert("You already have a pending application for this vehicle and toll.");return;
+ }
+ let fee=toll.pass*(days===30?1:days===90?2.7:9);
+ let pass={id:"EP"+Date.now(),email:currentUser.email,tollId:toll.id,tollName:toll.name,vehicle,type,days,fee,status:"Pending",created:new Date().toLocaleString(),expiry:""};
+ passes.push(pass);
+ notify(currentUser.email,"Your toll pass application "+pass.id+" has been submitted.");
+ saveAll();
+ alert("Pass application submitted. Admin approval is required.");
+ updateUserDashboard();
+}
+
+function renewPass(){
+ if(!requireUser())return;
+ let id=document.getElementById("renewPass").value;
+ let old=passes.find(p=>p.id===id&&p.email===currentUser.email);
+ if(!old){alert("No approved pass selected");return}
+ let toll=tolls.find(t=>t.id===old.tollId);
+ let fee=toll.pass;
+ if(!confirm("Renew this pass for ₹"+fee+"?"))return;
+ syncUser();
+ if(currentUser.balance<fee){alert("Insufficient wallet balance");return}
+ currentUser.balance-=fee;
+ users=users.map(u=>u.email===currentUser.email?currentUser:u);
+ let newPass={...old,id:"EP"+Date.now(),days:30,fee,status:"Pending",created:new Date().toLocaleString(),expiry:""};
+ passes.push(newPass);
+ addTransaction("Pass Renewal",old.tollName,fee);
+ notify(currentUser.email,"Your pass renewal application "+newPass.id+" is pending approval.");
+ save("currentUser",currentUser);saveAll();
+ alert("Renewal submitted for admin approval.");
+ updateUserDashboard();
+}
+
+function showQR(id,type){
+ hideAll();
+ document.getElementById("qrPage").classList.remove("hidden");
+ document.getElementById("qrDescription").innerText=type==="pass"?"Approved Toll Pass QR Code":"Toll E-Ticket QR Code";
+ document.getElementById("qrId").innerText="ID: "+id;
+ let box=document.getElementById("qrcode");
+ box.innerHTML="";
+ let data=type+":"+id;
+ if(window.QRCode){
+  new QRCode(box,{text:data,width:210,height:210,colorDark:"#30246b",colorLight:"#ffffff"});
+ }else{
+  box.innerHTML="<p>QR library could not load. Use the ID below for manual verification.</p>";
+ }
+}
+
+function showAdminDashboard(){
+ if(role!=="admin"){showAdminLogin();return}
+ hideAll();
+ document.getElementById("adminPage").classList.remove("hidden");
+ renderAdmin();
+}
+
+function renderAdmin(){
+ document.getElementById("aUsers").innerText=users.length;
+ document.getElementById("aPasses").innerText=passes.length;
+ document.getElementById("aTickets").innerText=tickets.length;
+ document.getElementById("aTolls").innerText=tolls.length;
+
+ document.getElementById("adminUsers").innerHTML=users.length?`
+ <div class="tablewrap"><table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Wallet</th></tr>
+ ${users.map(u=>`<tr><td>${safe(u.name)}</td><td>${safe(u.email)}</td><td>${safe(u.phone)}</td><td>₹${u.balance}</td></tr>`).join("")}
+ </table></div>`:"No users registered.";
+
+ document.getElementById("adminPasses").innerHTML=passes.length?`
+ <div class="tablewrap"><table><tr><th>Pass ID</th><th>User</th><th>Toll</th><th>Vehicle</th><th>Fee</th><th>Status</th><th>Action</th></tr>
+ ${passes.map(p=>`<tr>
+ <td>${safe(p.id)}</td><td>${safe(p.email)}</td><td>${safe(p.tollName)}</td><td>${safe(p.vehicle)}</td><td>₹${p.fee}</td><td>${safe(p.status)}</td>
+ <td>${p.status==="Pending"?`<button onclick="approvePass('${safe(p.id)}')">Approve</button><button class="danger" onclick="rejectPass('${safe(p.id)}')">Reject</button>`:p.status==="Approved"?`<button onclick="adminQR('${safe(p.id)}')">QR Code</button>`:"-"}</td>
+ </tr>`).join("")}</table></div>`:"No pass applications.";
+
+ document.getElementById("adminTolls").innerHTML=`
+ <div class="tablewrap"><table><tr><th>Name</th><th>Location</th><th>Car</th><th>Bike</th><th>Heavy</th><th>Pass</th><th>Action</th></tr>
+ ${tolls.map(t=>`<tr><td>${safe(t.name)}</td><td>${safe(t.location)}</td><td>₹${t.car}</td><td>₹${t.bike}</td><td>₹${t.heavy}</td><td>₹${t.pass}</td><td><button class="danger" onclick="deleteToll(${t.id})">Delete</button></td></tr>`).join("")}
+ </table></div>`;
+
+ document.getElementById("adminTickets").innerHTML=tickets.length?`
+ <div class="tablewrap"><table><tr><th>Ticket ID</th><th>User</th><th>Toll</th><th>Vehicle</th><th>Amount</th><th>Status</th></tr>
+ ${tickets.map(t=>`<tr><td>${safe(t.id)}</td><td>${safe(t.email)}</td><td>${safe(t.tollName)}</td><td>${safe(t.vehicle)}</td><td>₹${t.amount}</td><td>${safe(t.status)}</td></tr>`).join("")}
+ </table></div>`:"No tickets purchased.";
+}
+
+function approvePass(id){
+ let p=passes.find(x=>x.id===id);
+ if(!p)return;
+ p.status="Approved";
+ let expiry=new Date();
+ expiry.setDate(expiry.getDate()+p.days);
+ p.expiry=expiry.toLocaleDateString();
+ notify(p.email,"Your toll pass "+p.id+" has been approved. You can now download your QR code.");
+ saveAll();renderAdmin();
+ alert("Toll pass approved!");
+}
+function rejectPass(id){
+ let p=passes.find(x=>x.id===id);
+ if(!p)return;
+ p.status="Rejected";
+ notify(p.email,"Your toll pass application "+p.id+" was rejected. Please contact support.");
+ saveAll();renderAdmin();
+ alert("Application rejected.");
+}
+function adminQR(id){
+ let p=passes.find(x=>x.id===id);
+ if(p)showQR(p.id,"pass");
+}
+
+function createToll(){
+ let name=document.getElementById("newTollName").value.trim();
+ let location=document.getElementById("newTollLocation").value.trim();
+ let car=Number(document.getElementById("newCarFee").value);
+ let bike=Number(document.getElementById("newBikeFee").value);
+ let heavy=Number(document.getElementById("newHeavyFee").value);
+ let pass=Number(document.getElementById("newPassFee").value);
+ if(!name||!location||[car,bike,heavy,pass].some(x=>!Number.isFinite(x)||x<=0)){
+  alert("Enter all toll details and valid fees");return;
+ }
+ tolls.push({id:Date.now(),name,location,car,bike,heavy,pass});
+ saveAll();renderAdmin();
+ alert("Toll gate created!");
+}
+function deleteToll(id){
+ if(!confirm("Delete this toll gate?"))return;
+ tolls=tolls.filter(t=>t.id!==id);
+ saveAll();renderAdmin();
+}
+
+/* TOLL GATE FUNCTIONS */
+function showGateDashboard(){
+ if(role!=="gate"){showGateLogin();return}
+ hideAll();
+ document.getElementById("gatePage").classList.remove("hidden");
+ renderGateHistory();
+}
+
+function verifyCode(){
+ if(role!=="gate"){alert("Toll gate login required");return}
+ let code=document.getElementById("verifyId").value.trim();
+ if(code.includes(":"))code=code.split(":").pop();
+ let result=document.getElementById("verificationResult");
+ let pass=passes.find(p=>p.id===code);
+ let ticket=tickets.find(t=>t.id===code);
+
+ if(pass){
+  if(pass.status!=="Approved"){
+   result.innerHTML=`<div class="panel"><h3 class="danger">❌ PASS NOT VALID</h3><p>Pass status: ${safe(pass.status)}</p></div>`;
+   return;
+  }
+  let toll=tolls.find(t=>t.id===pass.tollId);
+  result.innerHTML=`
+  <div class="panel">
+  <h3 class="success">✅ VALID TOLL PASS</h3>
+  <p>Pass ID: ${safe(pass.id)}</p>
+  <p>Vehicle: ${safe(pass.vehicle)}</p>
+  <p>Pass Holder: ${safe(pass.email)}</p>
+  <p>Toll Gate: ${safe(pass.tollName)}</p>
+  <p>Expiry: ${safe(pass.expiry||"Not set")}</p>
+  <button onclick="completeGate('${safe(pass.id)}','pass')">Allow Entry & Update Location</button>
+  </div>`;
+  return;
+ }
+
+ if(ticket){
+  if(ticket.status!=="Active"){
+   result.innerHTML=`<div class="panel"><h3 class="danger">❌ TICKET NOT VALID</h3><p>Ticket status: ${safe(ticket.status)}</p></div>`;
+   return;
+  }
+  result.innerHTML=`
+  <div class="panel">
+  <h3 class="success">✅ VALID TOLL TICKET</h3>
+  <p>Ticket ID: ${safe(ticket.id)}</p>
+  <p>Vehicle: ${safe(ticket.vehicle)}</p>
+  <p>Toll Gate: ${safe(ticket.tollName)}</p>
+  <p>Paid Amount: ₹${ticket.amount}</p>
+  <button onclick="completeGate('${safe(ticket.id)}','ticket')">Allow Entry & Update Location</button>
+  </div>`;
+  return;
+ }
+ result.innerHTML='<div class="panel"><h3 class="danger">❌ INVALID ID</h3><p>No matching pass or ticket found.</p></div>';
+}
+
+function completeGate(id,type){
+ let record=type==="pass"?passes.find(p=>p.id===id):tickets.find(t=>t.id===id);
+ if(!record)return;
+ if(type==="pass"&&record.status!=="Approved"){alert("Pass is not approved");return}
+ if(type==="ticket"&&record.status!=="Active"){alert("Ticket has already been used or is invalid");return}
+ if(type==="ticket")record.status="Used";
+ let toll=tolls.find(t=>t.id===record.tollId);
+ let location=toll?toll.location:record.tollName;
+ gateTransactions.push({
+  id,type,vehicle:record.vehicle,email:record.email,
+  location,date:new Date().toLocaleString()
+ });
+ notify(record.email,"Your "+type+" "+id+" was verified at "+location+".");
+ saveAll();
+ document.getElementById("verificationResult").innerHTML=`
+ <div class="panel"><h3 class="success">✅ ENTRY APPROVED</h3>
+ <p>Vehicle: ${safe(record.vehicle)}</p>
+ <p>Location updated: ${safe(location)}</p>
+ <p>Time: ${new Date().toLocaleString()}</p></div>`;
+ renderGateHistory();
+}
+
+function renderGateHistory(){
+ document.getElementById("gateHistory").innerHTML=gateTransactions.length?`
+ <div class="tablewrap"><table><tr><th>ID</th><th>Type</th><th>Vehicle</th><th>Location</th><th>Date</th></tr>
+ ${gateTransactions.slice().reverse().map(t=>`<tr><td>${safe(t.id)}</td><td>${safe(t.type)}</td><td>${safe(t.vehicle)}</td><td>${safe(t.location)}</td><td>${safe(t.date)}</td></tr>`).join("")}
+ </table></div>`:"No toll gate transactions yet.";
+}
+
+async function startScan(){
+ if(role!=="gate"){alert("Please login as toll gate user");return}
+ if(!("BarcodeDetector" in window)){
+  alert("QR camera scanning is not supported in this browser. Use manual ID verification below.");
+  return;
+ }
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  let video=document.getElementById("camera");
+  video.srcObject=cameraStream;
+  let detector=new BarcodeDetector({formats:["qr_code"]});
+  scanTimer=setInterval(async()=>{
+   if(video.readyState<2)return;
+   try{
+    let codes=await detector.detect(video);
+    if(codes.length){
+     document.getElementById("verifyId").value=codes[0].rawValue;
+     stopScan();
+     verifyCode();
+    }
+   }catch(e){}
+  },700);
+ }catch(e){
+  alert("Camera access failed. Allow camera permission or use manual ID verification.");
+ }
+}
+
+function stopScan(){
+ if(scanTimer){clearInterval(scanTimer);scanTimer=null}
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+ let video=document.getElementById("camera");
+ if(video)video.srcObject=null;
+}
+
+/* Restore saved customer session. */
+if(role==="user"&&currentUser){
+ let latest=users.find(u=>u.email===currentUser.email);
+ if(latest){currentUser=latest;save("currentUser",currentUser)}
+ else{currentUser=null;role=""}
+}else if(role!=="admin"&&role!=="gate"){
+ currentUser=null;role="";
+}
+home();
+</script>
+</body>
+</html>

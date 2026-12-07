@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velvet Crumb | Online Cake Ordering</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+    --pink: #c75f7b;
+    --light: #f8dfe5;
+    --cream: #fffaf6;
+    --dark: #34252b;
+    --muted: #806d72;
+    --line: #f0e2e2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--dark);
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.topbar {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 5%;
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.logo {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    color: white;
+    background: linear-gradient(135deg, #edacbd, #b84c6b);
+    font-size: 27px;
+}
+
+.navlinks {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navlinks a {
+    text-decoration: none;
+    color: var(--dark);
+    font-size: 13px;
+}
+
+.primary {
+    background: var(--pink);
+    color: white;
+    border: none;
+    padding: 12px 19px;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+.secondary {
+    background: white;
+    color: var(--dark);
+    border: 1px solid var(--line);
+    padding: 11px 16px;
+    border-radius: 25px;
+}
+
+.hero {
+    padding: 60px 7%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    background: linear-gradient(120deg, #fffaf6, #fbe8ed);
+}
+
+.eyebrow {
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 70px);
+    line-height: 1.1;
+    margin: 20px 0;
+}
+
+.hero h1 em {
+    color: var(--pink);
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.hero img {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 45% 45% 20px 20px;
+    border: 7px solid white;
+}
+
+.section {
+    padding: 55px 6%;
+}
+
+.section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.field {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: white;
+    outline: none;
+}
+
+.field:focus {
+    border-color: var(--pink);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px #6c304015;
+}
+
+.card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: 15px;
+}
+
+.tag {
+    color: var(--pink);
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    min-height: 38px;
+}
+
+.card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.price {
+    font-weight: bold;
+}
+
+.add {
+    border: none;
+    background: var(--light);
+    color: var(--pink);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 22px;
+}
+
+.add:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.banner {
+    margin: 0 6% 50px;
+    padding: 35px;
+    border-radius: 22px;
+    background: #432b35;
+    color: white;
+}
+
+.banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+}
+
+.banner p {
+    color: #e5cfd5;
+    line-height: 1.8;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.feature {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 22px;
+    border-radius: 15px;
+}
+
+.feature p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    padding: 30px 6%;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+footer p {
+    color: #cbb7bd;
+    font-size: 12px;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #25151bc0;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.overlay.show {
+    display: flex;
+}
+
+.modal {
+    width: min(700px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--cream);
+    padding: 25px;
+    border-radius: 20px;
+}
+
+.modal.small {
+    width: min(440px, 100%);
+}
+
+.modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-head h2 {
+    font-family: 'Playfair Display', serif;
+}
+
+.close {
+    border: none;
+    background: var(--light);
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+}
+
+.formgroup {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.formgroup label {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.formgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 9px 14px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+}
+
+.tab.active {
+    background: var(--dark);
+    color: white;
+}
+
+.cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.qty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qty button {
+    border: none;
+    background: var(--light);
+    border-radius: 50%;
+    width: 27px;
+    height: 27px;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 0;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.notice {
+    padding: 12px;
+    background: #edf5ee;
+    color: #386a47;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+
+.notice.warning {
+    background: #fff1dc;
+    color: #855b21;
+}
+
+.dashgrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    padding: 15px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.stat small {
+    color: var(--muted);
+}
+
+.stat b {
+    display: block;
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.tablewrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: white;
+    font-size: 12px;
+}
+
+th, td {
+    padding: 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    background: var(--light);
+}
+
+.tablebtn {
+    background: var(--light);
+    color: #99445d;
+    border: none;
+    border-radius: 7px;
+    padding: 7px;
+    margin: 2px;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 8px;
+    background: #e9f3eb;
+    color: #3e744b;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: var(--dark);
+    color: white;
+    padding: 13px 20px;
+    border-radius: 25px;
+    text-align: center;
+    max-width: 90%;
+    font-size: 13px;
+}
+
+.toast.show {
+    display: block;
+}
+
+@media(max-width:900px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width:650px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 35px 5%;
+    }
+    .hero img {
+        height: 280px;
+    }
+    .hero h1 {
+        font-size: 44px;
+    }
+    .section {
+        padding: 40px 5%;
+    }
+    .grid {
+        gap: 10px;
+    }
+    .card img {
+        height: 140px;
+    }
+    .card-body {
+        padding: 10px;
+    }
+    .card h3 {
+        font-size: 16px;
+    }
+    .features {
+        grid-template-columns: 1fr;
+    }
+    .navlinks a {
+        display: none;
+    }
+    .brand {
+        font-size: 17px;
+    }
+    .formgrid {
+        grid-template-columns: 1fr;
+    }
+    .full {
+        grid-column: auto;
+    }
+    .dashgrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    ✦ HANDCRAFTED WITH LOVE · FRESHLY BAKED DAILY · SWEETEN EVERY MOMENT ✦
+</div>
+
+<nav class="navbar">
+    <div class="brand">
+        <div class="logo">✿</div>
+        <div>Velvet Crumb</div>
+    </div>
+
+    <div class="navlinks">
+        <a href="#cakes">Shop Cakes</a>
+        <a href="#story">Our Story</a>
+        <a href="#why">Why Us</a>
+        <button class="secondary" onclick="openMyOrders()">My Orders</button>
+        <button class="primary" onclick="openCart()">Bag (<span id="cartCount">0</span>)</button>
+        <button class="secondary" onclick="openAuth('login')">Login</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <div>
+        <div class="eyebrow">A little sweetness goes a long way</div>
+
+        <h1>Make every moment taste <em>beautiful.</em></h1>
+
+        <p>
+            Thoughtfully crafted cakes for birthdays, weddings, celebrations,
+            and everything worth celebrating. Find your favourite cake and
+            have it delivered to your doorstep.
+        </p>
+
+        <button class="primary" onclick="document.getElementById('cakes').scrollIntoView({behavior:'smooth'})">
+            Explore Cakes ↗
+        </button>
+
+        <button class="secondary" onclick="openAuth('register')">
+            Create Account
+        </button>
+
+        <p>✦ Freshly baked &nbsp; ♡ Made with love &nbsp; 🚚 Doorstep delivery</p>
+    </div>
+
+    <div>
+        <img
+        src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80"
+        alt="Beautiful celebration cake"
+        onerror="this.src='https://placehold.co/700x450/f8dfe5/6b3c4a?text=Velvet+Crumb'">
+    </div>
+</header>
+
+<section class="section" id="cakes">
+    <div class="eyebrow">The cake collection</div>
+    <h2>Find your happy slice.</h2>
+    <p class="section-description">Explore our cakes by category, flavour and price.</p>
+
+    <div class="filters">
+        <input class="field" id="searchInput" placeholder="Search cakes..." oninput="renderProducts()">
+
+        <select class="field" id="categoryFilter" onchange="renderProducts()">
+            <option value="">All Categories</option>
+            <option>Birthday</option>
+            <option>Wedding</option>
+            <option>Chocolate</option>
+            <option>Designer</option>
+            <option>Vegan</option>
+        </select>
+
+        <select class="field" id="flavorFilter" onchange="renderProducts()">
+            <option value="">All Flavours</option>
+            <option>Chocolate</option>
+            <option>Vanilla</option>
+            <option>Strawberry</option>
+            <option>Red Velvet</option>
+            <option>Butterscotch</option>
+            <option>Fruit</option>
+        </select>
+
+        <select class="field" id="priceFilter" onchange="renderProducts()">
+            <option value="">Any Price</option>
+            <option value="0-500">Under ₹500</option>
+            <option value="500-1000">₹500–₹1000</option>
+            <option value="1000-2000">₹1000–₹2000</option>
+            <option value="2000-99999">Above ₹2000</option>
+        </select>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+</section>
+
+<section class="banner" id="story">
+    <div class="eyebrow" style="color:#f2c2ce">A note from our kitchen</div>
+    <h2>Good cake. Great memories.</h2>
+    <p>
+        Every Velvet Crumb cake is made with care, quality ingredients,
+        and a little extra love. Make your special occasions unforgettable.
+    </p>
+    <button class="primary" onclick="document.getElementById('cakes').scrollIntoView({behavior:'smooth'})">
+        Choose Your Cake →
+    </button>
+</section>
+
+<section class="section" id="why">
+    <div class="eyebrow">The Velvet promise</div>
+    <h2>Little details. Big delight.</h2>
+
+    <div class="features">
+        <div class="feature">
+            <h3>🥣 Freshly Baked</h3>
+            <p>Enjoy delicious cakes made with care and quality ingredients.</p>
+        </div>
+
+        <div class="feature">
+            <h3>🎀 Personalised Cakes</h3>
+            <p>Choose your cake size and add a special message.</p>
+        </div>
+
+        <div class="feature">
+            <h3>🚚 Doorstep Delivery</h3>
+            <p>Enter your address and track your order status.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div>
+        <h3>Velvet Crumb ✿</h3>
+        <p>The art of celebration, one slice at a time.</p>
+    </div>
+
+    <div>
+        <h3>Contact Us</h3>
+        <p>hello@velvetcrumb.example</p>
+        <p>Monday–Saturday · 9 AM–8 PM</p>
+    </div>
+
+    <div>
+        <p>© 2026 Velvet Crumb</p>
+        <p>Internet Programming Project</p>
+    </div>
+</footer>
+
+<!-- LOGIN AND REGISTRATION -->
+
+<div class="overlay" id="authModal">
+    <div class="modal small">
+        <div class="modal-head">
+            <h2 id="authTitle">Welcome Back</h2>
+            <button class="close" onclick="closeModal('authModal')">×</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" id="loginTab" onclick="switchAuth('login')">Login</button>
+            <button class="tab" id="registerTab" onclick="switchAuth('register')">Register</button>
+            <button class="tab" onclick="switchAuth('admin')">Admin</button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuth(event)">
+            <div class="formgroup" id="nameGroup" style="display:none">
+                <label>Full Name</label>
+                <input class="field" id="authName" placeholder="Enter your name">
+            </div>
+
+            <div class="formgroup">
+                <label>Email Address</label>
+                <input class="field" type="email" id="authEmail" required placeholder="you@example.com">
+            </div>
+
+            <div class="formgroup">
+                <label>Password</label>
+                <input class="field" type="password" id="authPassword" required minlength="4">
+            </div>
+
+            <button class="primary" id="authSubmit" style="width:100%">Login</button>
+        </form>
+
+        <div class="notice warning">
+            Admin demo login:<br>
+            Email: <b>admin@velvetcrumb.demo</b><br>
+            Password: <b>admin123</b>
+        </div>
+
+        <p class="muted">
+            Student demonstration only. Do not use real passwords.
+        </p>
+    </div>
+</div>
+
+<!-- SHOPPING CART -->
+
+<div class="overlay" id="cartModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>Your Shopping Bag ♡</h2>
+            <button class="close" onclick="closeModal('cartModal')">×</button>
+        </div>
+        <div id="cartContents"></div>
+    </div>
+</div>
+
+<!-- CHECKOUT -->
+
+<div class="overlay" id="checkoutModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>Delivery Details</h2>
+            <button class="close" onclick="closeModal('checkoutModal')">×</button>
+        </div>
+
+        <form id="checkoutForm" onsubmit="placeOrder(event)">
+            <div class="formgrid">
+
+                <div class="formgroup">
+                    <label>Full Name *</label>
+                    <input class="field" id="shipName" required>
+                </div>
+
+                <div class="formgroup">
+                    <label>Phone Number *</label>
+                    <input class="field" id="shipPhone" required pattern="[0-9+ -]{8,15}">
+                </div>
+
+                <div class="formgroup full">
+                    <label>Shipping Address *</label>
+                    <textarea class="field" id="shipAddress" required rows="2"></textarea>
+                </div>
+
+                <div class="formgroup">
+                    <label>City *</label>
+                    <input class="field" id="shipCity" required>
+                </div>
+
+                <div class="formgroup">
+                    <label>PIN Code *</label>
+                    <input class="field" id="shipPin" required pattern="[0-9]{6}">
+                </div>
+
+                <div class="formgroup">
+                    <label>Delivery Date *</label>
+                    <input class="field" type="date" id="shipDate" required>
+                </div>
+
+                <div class="formgroup">
+                    <label>Cake Size</label>
+                    <select class="field" id="cakeSize">
+                        <option value="0.75">Small - ½ kg</option>
+                        <option value="1" selected>Classic - 1 kg</option>
+                        <option value="1.8">Party - 2 kg</option>
+                    </select>
+                </div>
+
+                <div class="formgroup full">
+                    <label>Personalised Cake Message</label>
+                    <input class="field" id="cakeMessage" maxlength="45" placeholder="Happy Birthday!">
+                </div>
+
+                <div class="formgroup full">
+                    <label>Payment Method</label>
+                    <select class="field" id="paymentMethod">
+                        <option>Cash on Delivery</option>
+                        <option>UPI Demo</option>
+                        <option>Card Demo</option>
+                    </select>
+                    <small class="muted">Payment options are simulations. No real payment is collected.</small>
+                </div>
+
+            </div>
+
+            <div id="checkoutSummary"></div>
+
+            <button class="primary" style="width:100%;margin-top:15px">
+                Place My Order ✦
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- MY ORDERS -->
+
+<div class="overlay" id="ordersModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>My Orders</h2>
+            <button class="close" onclick="closeModal('ordersModal')">×</button>
+        </div>
+        <div id="ordersContents"></div>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+
+<div class="overlay" id="adminModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>Velvet Crumb Admin</h2>
+            <button class="close" onclick="closeModal('adminModal')">×</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="adminTab('overview',this)">Overview</button>
+            <button class="tab" onclick="adminTab('products',this)">Products</button>
+            <button class="tab" onclick="adminTab('orders',this)">Orders</button>
+            <button class="tab" onclick="adminTab('users',this)">Users</button>
+        </div>
+
+        <div id="adminContents"></div>
+
+        <button class="secondary" onclick="logout()" style="margin-top:15px">Logout</button>
+    </div>
+</div>
+
+<!-- ADD OR EDIT PRODUCT -->
+
+<div class="overlay" id="productModal">
+    <div class="modal small">
+        <div class="modal-head">
+            <h2 id="productFormTitle">Add Cake</h2>
+            <button class="close" onclick="closeModal('productModal')">×</button>
+        </div>
+
+        <form id="productForm" onsubmit="saveProduct(event)">
+            <input type="hidden" id="editProductId">
+
+            <div class="formgroup">
+                <label>Cake Name</label>
+                <input class="field" id="pName" required>
+            </div>
+
+            <div class="formgrid">
+                <div class="formgroup">
+                    <label>Category</label>
+                    <select class="field" id="pCategory">
+                        <option>Birthday</option>
+                        <option>Wedding</option>
+                        <option>Chocolate</option>
+                        <option>Designer</option>
+                        <option>Vegan</option>
+                    </select>
+                </div>
+
+                <div class="formgroup">
+                    <label>Flavour</label>
+                    <select class="field" id="pFlavor">
+                        <option>Chocolate</option>
+                        <option>Vanilla</option>
+                        <option>Strawberry</option>
+                        <option>Red Velvet</option>
+                        <option>Butterscotch</option>
+                        <option>Fruit</option>
+                    </select>
+                </div>
+
+                <div class="formgroup">
+                    <label>Price (₹)</label>
+                    <input class="field" id="pPrice" type="number" min="1" required>
+                </div>
+
+                <div class="formgroup">
+                    <label>Stock Quantity</label>
+                    <input class="field" id="pStock" type="number" min="0" value="10" required>
+                </div>
+            </div>
+
+            <div class="formgroup">
+                <label>Cake Image URL</label>
+                <input class="field" id="pImage" placeholder="https://example.com/cake.jpg">
+            </div>
+
+            <div class="formgroup">
+                <label>Description</label>
+                <textarea class="field" id="pDescription" required></textarea>
+            </div>
+
+            <button class="primary" style="width:100%">Save Cake</button>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========================================
+// VELVET CRUMB - CAKE ORDERING SYSTEM
+// ========================================
+
+const defaultProducts = [
+    {
+        id:1,
+        name:"Belgian Chocolate Dream",
+        category:"Chocolate",
+        flavor:"Chocolate",
+        price:899,
+        stock:18,
+        description:"Rich chocolate ganache and soft chocolate sponge.",
+        image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80",
+        badge:"Bestseller"
+    },
+    {
+        id:2,
+        name:"Blush Strawberry Cloud",
+        category:"Birthday",
+        flavor:"Strawberry",
+        price:749,
+        stock:15,
+        description:"Fluffy vanilla layers with strawberry cream.",
+        image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=700&q=80",
+        badge:"Popular"
+    },
+    {
+        id:3,
+        name:"Classic Red Velvet",
+        category:"Birthday",
+        flavor:"Red Velvet",
+        price:999,
+        stock:12,
+        description:"Red velvet sponge with creamy frosting.",
+        image:"https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=700&q=80",
+        badge:"Signature"
+    },
+    {
+        id:4,
+        name:"Golden Butterscotch",
+        category:"Birthday",
+        flavor:"Butterscotch",
+        price:599,
+        stock:20,
+        description:"Caramel crunch, smooth cream and golden finish.",
+        image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=700&q=80",
+        badge:"Favourite"
+    },
+    {
+        id:5,
+        name:"Vanilla Rose Garden",
+        category:"Wedding",
+        flavor:"Vanilla",
+        price:1899,
+        stock:8,
+        description:"Elegant vanilla cake for special celebrations.",
+        image:"https://images.unsplash.com/photo-1535254973040-607b7f7d7b0d?auto=format&fit=crop&w=700&q=80",
+        badge:"Premium"
+    },
+    {
+        id:6,
+        name:"Midnight Truffle",
+        category:"Designer",
+        flavor:"Chocolate",
+        price:1299,
+        stock:10,
+        description:"Dark chocolate truffle with a glossy finish.",
+        image:"https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=700&q=80",
+        badge:"Chef Pick"
+    },
+    {
+        id:7,
+        name:"Tropical Fruit Fiesta",
+        category:"Vegan",
+        flavor:"Fruit",
+        price:699,
+        stock:9,
+        description:"Fresh fruit and soft sponge for a refreshing treat.",
+        image:"https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=700&q=80",
+        badge:"Fresh Pick"
+    },
+    {
+        id:8,
+        name:"Vanilla Sprinkle Party",
+        category:"Birthday",
+        flavor:"Vanilla",
+        price:499,
+        stock:25,
+        description:"Vanilla cake with colourful sprinkles.",
+        image:"https://images.unsplash.com/photo-1557979619-445218f326b9?auto=format&fit=crop&w=700&q=80",
+        badge:"Budget Friendly"
+    }
+];
+
+// Save and load data using browser storage.
+
+function readData(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+let products = readData("vc_products", defaultProducts);
+let users = readData("vc_users", []);
+let orders = readData("vc_orders", []);
+let cart = readData("vc_cart", []);
+let currentUser = readData("vc_currentUser", null);
+let authMode = "login";
+
+function saveData() {
+    localStorage.setItem("vc_products", JSON.stringify(products));
+    localStorage.setItem("vc_users", JSON.stringify(users));
+    localStorage.setItem("vc_orders", JSON.stringify(orders));
+    localStorage.setItem("vc_cart", JSON.stringify(cart));
+    localStorage.setItem("vc_currentUser", JSON.stringify(currentUser));
+}
+
+function money(amount) {
+    return "₹" + Number(amount).toLocaleString("en-IN");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
+        }[character];
+    });
+}
+
+function toast(message) {
+    const element = document.getElementById("toast");
+    element.textContent = message;
+    element.classList.add("show");
+
+    setTimeout(function() {
+        element.classList.remove("show");
+    }, 2500);
+}
+
+function showModal(id) {
+    document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
+}
+
+document.querySelectorAll(".overlay").forEach(function(overlay) {
+    overlay.addEventListener("click", function(event) {
+        if (event.target === overlay) {
+            overlay.classList.remove("show");
+        }
+    });
+});
+
+// ========================================
+// PRODUCT SEARCH AND FILTER
+// ========================================
+
+function renderProducts() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const category = document.getElementById("categoryFilter").value;
+    const flavor = document.getElementById("flavorFilter").value;
+    const priceRange = document.getElementById("priceFilter").value;
+
+    const filtered = products.filter(function(product) {
+        const searchable = (
+            product.name + " " +
+            product.category + " " +
+            product.flavor + " " +
+            product.description
+        ).toLowerCase();
+
+        const matchesSearch = !query || searchable.includes(query);
+        const matchesCategory = !category || product.category === category;
+        const matchesFlavor = !flavor || product.flavor === flavor;
+
+        let matchesPrice = true;
+
+        if (priceRange) {
+            const limits = priceRange.split("-");
+            matchesPrice =
+                product.price >= Number(limits[0]) &&
+                product.price <= Number(limits[1]);
+        }
+
+        return matchesSearch &&
+               matchesCategory &&
+               matchesFlavor &&
+               matchesPrice;
+    });
+
+    const grid = document.getElementById("productGrid");
+
+    if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No cakes found. Try different filters.</div>';
+        return;
+    }
+
+    grid.innerHTML = filtered.map(function(product) {
+        return `
+        <article class="card">
+            <img
+                src="${escapeHTML(product.image)}"
+                alt="${escapeHTML(product.name)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x400/f8dfe5/6b3c4a?text=Velvet+Crumb'">
+
+            <div class="card-body">
+                <span class="tag">${escapeHTML(product.badge || product.category)}</span>
+
+                <h3>${escapeHTML(product.name)}</h3>
+
+                <p>${escapeHTML(product.description)}</p>
+
+                <small>${escapeHTML(product.flavor)} ·
+                    ${product.stock > 0 ? product.stock + " available" : "Out of stock"}
+                </small>
+
+                <div class="card-bottom">
+                    <span class="price">${money(product.price)}</span>
+
+                    <button class="add"
+                        ${product.stock <= 0 ? "disabled" : ""}
+                        onclick="addToCart(${product.id})">
+                        +
+                    </button>
+                </div>
+            </div>
+        </article>`;
+    }).join("");
+}
+
+// ========================================
+// SHOPPING CART
+// ========================================
+
+function addToCart(id) {
+    const product = products.find(function(p) {
+        return p.id === id;
+    });
+
+    if (!product || product.stock <= 0) {
+        toast("This cake is out of stock.");
+        return;
+    }
+
+    const item = cart.find(function(c) {
+        return c.id === id;
+    });
+
+    if (item) {
+        if (item.qty >= product.stock) {
+            toast("Maximum available stock reached.");
+            return;
+        }
+
+        item.qty++;
+    } else {
+        cart.push({id:id, qty:1});
+    }
+
+    saveData();
+    updateCartCount();
+    toast(product.name + " added to your bag!");
+}
+
+function updateCartCount() {
+    document.getElementById("cartCount").textContent =
+        cart.reduce(function(total, item) {
+            return total + item.qty;
+        }, 0);
+}
+
+function cartTotal() {
+    return cart.reduce(function(total, item) {
+        const product = products.find(function(p) {
+            return p.id === item.id;
+        });
+
+        return total + (product ? product.price * item.qty : 0);
+    }, 0);
+}
+
+function openCart() {
+    renderCart();
+    showModal("cartModal");
+}
+
+function renderCart() {
+    cart = cart.filter(function(item) {
+        return products.some(function(p) {
+            return p.id === item.id;
+        });
+    });
+
+    const box = document.getElementById("cartContents");
+
+    if (!cart.length) {
+        box.innerHTML = `
+            <div class="empty">Your shopping bag is empty. ♡</div>
+            <button class="primary" onclick="closeModal('cartModal');document.getElementById('cakes').scrollIntoView({behavior:'smooth'})">
+                Explore Cakes
+            </button>`;
+        return;
+    }
+
+    box.innerHTML = cart.map(function(item) {
+        const product = products.find(function(p) {
+            return p.id === item.id;
+        });
+
+        return `
+        <div class="cart-row">
+            <div>
+                <b>${escapeHTML(product.name)}</b>
+                <p class="muted">${money(product.price)} each</p>
+            </div>
+
+            <div class="qty">
+                <button onclick="changeQty(${product.id},-1)">−</button>
+                <b>${item.qty}</b>
+                <button onclick="changeQty(${product.id},1)">+</button>
+            </div>
+
+            <b>${money(product.price * item.qty)}</b>
+        </div>`;
+    }).join("");
+
+    box.innerHTML += `
+        <div class="total">
+            <span>Total</span>
+            <span>${money(cartTotal())}</span>
+        </div>
+
+        <p class="muted">Continue to enter your shipping address.</p>
+
+        <button class="primary" style="width:100%" onclick="beginCheckout()">
+            Continue to Checkout →
+        </button>`;
+}
+
+function changeQty(id, difference) {
+    const item = cart.find(function(c) {
+        return c.id === id;
+    });
+
+    const product = products.find(function(p) {
+        return p.id === id;
+    });
+
+    if (!item || !product) return;
+
+    if (difference > 0 && item.qty >= product.stock) {
+        toast("Available stock limit reached.");
+        return;
+    }
+
+    item.qty += difference;
+
+    if (item.qty <= 0) {
+        cart = cart.filter(function(c) {
+            return c.id !== id;
+        });
+    }
+
+    saveData();
+    updateCartCount();
+    renderCart();
+}
+
+// ========================================
+// LOGIN AND REGISTRATION
+// ========================================
+
+function openAuth(mode) {
+    switchAuth(mode || "login");
+    showModal("authModal");
+}
+
+function switchAuth(mode) {
+    authMode = mode;
+
+    document.getElementById("authTitle").textContent =
+        mode === "register" ? "Create Your Account" :
+        mode === "admin" ? "Admin Login" :
+        "Welcome Back";
+
+    document.getElementById("nameGroup").style.display =
+        mode === "register" ? "flex" : "none";
+
+    document.getElementById("authName").required =
+        mode === "register";
+
+    document.getElementById("authSubmit").textContent =
+        mode === "register" ? "Register" :
+        mode === "admin" ? "Enter Admin Dashboard" :
+        "Login";
+
+    document.getElementById("loginTab").classList.toggle("active", mode === "login");
+    document.getElementById("registerTab").classList.toggle("active", mode === "register");
+}
+
+function handleAuth(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("authEmail").value.trim().toLowerCase();
+    const password = document.getElementById("authPassword").value;
+
+    if (authMode === "admin") {
+        if (email === "admin@velvetcrumb.demo" && password === "admin123") {
+            currentUser = {
+                email:email,
+                name:"Administrator",
+                role:"admin"
+            };
+
+            saveData();
+            closeModal("authModal");
+            openAdmin();
+            toast("Welcome to the admin dashboard!");
+        } else {
+            toast("Incorrect admin credentials.");
+        }
+
+        return;
+    }
+
+    if (authMode === "register") {
+        if (users.some(function(user) {
+            return user.email === email;
+        })) {
+            toast("This email is already registered.");
+            return;
+        }
+
+        const name = document.getElementById("authName").value.trim();
+
+        users.push({
+            name:name,
+            email:email,
+            password:password
+        });
+
+        currentUser = {
+            name:name,
+            email:email,
+            role:"student"
+        };
+
+        saveData();
+        closeModal("authModal");
+        toast("Registration successful. Welcome!");
+        return;
+    }
+
+    const user = users.find(function(u) {
+        return u.email === email && u.password === password;
+    });
+
+    if (!user) {
+        toast("Incorrect email or password.");
+        return;
+    }
+
+    currentUser = {
+        name:user.name,
+        email:user.email,
+        role:"student"
+    };
+
+    saveData();
+    closeModal("authModal");
+    toast("Login successful. Welcome back!");
+}
+
+// ========================================
+// CHECKOUT AND ORDER PLACEMENT
+// ========================================
+
+function beginCheckout() {
+    if (!currentUser) {
+        closeModal("cartModal");
+        openAuth("login");
+        toast("Please log in before checkout.");
+        return;
+    }
+
+    if (!cart.length) return;
+
+    closeModal("cartModal");
+
+    const user = users.find(function(u) {
+        return u.email === currentUser.email;
+    });
+
+    document.getElementById("shipName").value = user ? user.name : "";
+    document.getElementById("shipPhone").value = user ? user.phone || "" : "";
+    document.getElementById("shipAddress").value = user ? user.address || "" : "";
+    document.getElementById("shipCity").value = user ? user.city || "" : "";
+    document.getElementById("shipPin").value = user ? user.pin || "" : "";
+
+    const dateInput = document.getElementById("shipDate");
+    const tomorrow = new Date(Date.now() + 86400000);
+    const dateValue = tomorrow.getFullYear() + "-" +
+        String(tomorrow.getMonth()+1).padStart(2,"0") + "-" +
+        String(tomorrow.getDate()).padStart(2,"0");
+
+    dateInput.min = dateValue;
+    dateInput.value = dateValue;
+
+    document.getElementById("checkoutSummary").innerHTML =
+        '<div class="total"><span>Order Total</span><span>' +
+        money(cartTotal()) + '</span></div>';
+
+    showModal("checkoutModal");
+}
+
+function placeOrder(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        toast("Please log in first.");
+        return;
+    }
+
+    for (const item of cart) {
+        const product = products.find(function(p) {
+            return p.id === item.id;
+        });
+
+        if (!product || product.stock < item.qty) {
+            toast("Stock has changed. Please update your cart.");
+            return;
+        }
+    }
+
+    const user = users.find(function(u) {
+        return u.email === currentUser.email;
+    });
+
+    const address = {
+        name:document.getElementById("shipName").value.trim(),
+        phone:document.getElementById("shipPhone").value.trim(),
+        address:document.getElementById("shipAddress").value.trim(),
+        city:document.getElementById("shipCity").value.trim(),
+        pin:document.getElementById("shipPin").value.trim()
+    };
+
+    if (user) Object.assign(user, address);
+
+    const sizeElement = document.getElementById("cakeSize");
+    const multiplier = Number(sizeElement.value);
+    const message = document.getElementById("cakeMessage").value.trim();
+
+    const items = cart.map(function(item) {
+        const product = products.find(function(p) {
+            return p.id === item.id;
+        });
+
+        product.stock -= item.qty;
+
+        return {
+            id:product.id,
+            name:product.name,
+            qty:item.qty,
+            unitPrice:Math.round(product.price * multiplier),
+            size:sizeElement.options[sizeElement.selectedIndex].text,
+            message:message
+        };
+    });
+
+    const total = items.reduce(function(sum, item) {
+        return sum + item.unitPrice * item.qty;
+    }, 0);
+
+    const order = {
+        id:"VC" + Date.now().toString().slice(-8),
+        email:currentUser.email,
+        customer:address.name,
+        phone:address.phone,
+        address:address.address + ", " + address.city + " - " + address.pin,
+        city:address.city,
+        pin:address.pin,
+        deliveryDate:document.getElementById("shipDate").value,
+        items:items,
+        total:total,
+        payment:document.getElementById("paymentMethod").value,
+        status:"Order Confirmed",
+        created:new Date().toLocaleString("en-IN")
+    };
+
+    orders.unshift(order);
+    cart = [];
+
+    saveData();
+    updateCartCount();
+    renderProducts();
+    closeModal("checkoutModal");
+
+    alert(
+        "ORDER CONFIRMED! 🎂\n\n" +
+        "Order ID: " + order.id + "\n" +
+        "Total: " + money(total) + "\n" +
+        "Payment: " + order.payment + "\n\n" +
+        "This is a student demonstration. No real payment or email was sent."
+    );
+
+    openMyOrders();
+}
+
+// ========================================
+// CUSTOMER ORDER TRACKING
+// ========================================
+
+function openMyOrders() {
+    if (!currentUser) {
+        openAuth("login");
+        return;
+    }
+
+    if (currentUser.role === "admin") {
+        openAdmin();
+        return;
+    }
+
+    const mine = orders.filter(function(order) {
+        return order.email === currentUser.email;
+    });
+
+    const box = document.getElementById("ordersContents");
+
+    if (!mine.length) {
+        box.innerHTML = '<div class="empty">No orders yet. Choose your favourite cake!</div>';
+    } else {
+        box.innerHTML = mine.map(function(order) {
+            return `
+            <div style="background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px">
+
+                <h3>Order #${escapeHTML(order.id)}</h3>
+
+                <p><b>Total:</b> ${money(order.total)}</p>
+                <p><b>Status:</b> <span class="status">${escapeHTML(order.status)}</span></p>
+                <p><b>Delivery Date:</b> ${escapeHTML(order.deliveryDate)}</p>
+                <p><b>Payment:</b> ${escapeHTML(order.payment)}</p>
+
+                <p class="muted">
+                    ${order.items.map(function(item) {
+                        return escapeHTML(item.name) + " × " + item.qty +
+                            (item.message ? " · Message: " + escapeHTML(item.message) : "");
+                    }).join("<br>")}
+                </p>
+
+                <p class="muted">
+                    <b>Shipping Address:</b> ${escapeHTML(order.address)}
+                </p>
+
+                <div class="notice">
+                    TRACKING: ${escapeHTML(trackingText(order.status))}
+                </div>
+            </div>`;
+        }).join("");
+    }
+
+    showModal("ordersModal");
+}
+
+function trackingText(status) {
+    const messages = {
+        "Order Confirmed":"Your order has been received.",
+        "Preparing":"Our bakers are preparing your cake.",
+        "Ready to Ship":"Your cake is packed and ready.",
+        "Out for Delivery":"Your cake is on its way!",
+        "Delivered":"Your cake has been delivered.",
+        "Cancelled":"This order has been cancelled."
+    };
+
+    return messages[status] || status;
+}
+
+// ========================================
+// ADMIN DASHBOARD
+// ========================================
+
+function openAdmin() {
+    if (!currentUser || currentUser.role !== "admin") {
+        openAuth("admin");
+        return;
+    }
+
+    showModal("adminModal");
+    adminTab("overview", document.querySelector("#adminModal .tab"));
+}
+
+function adminTab(tab, button) {
+    document.querySelectorAll("#adminModal .tab").forEach(function(element) {
+        element.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+
+    const box = document.getElementById("adminContents");
+
+    if (tab === "overview") {
+        const revenue = orders
+            .filter(function(order) {
+                return order.status !== "Cancelled";
+            })
+            .reduce(function(sum, order) {
+                return sum + order.total;
+            }, 0);
+
+        box.innerHTML = `
+            <div class="dashgrid">
+                <div class="stat">
+                    <small>Total Orders</small>
+                    <b>${orders.length}</b>
+                </div>
+
+                <div class="stat">
+                    <small>Total Products</small>
+                    <b>${products.length}</b>
+                </div>
+
+                <div class="stat">
+                    <small>Order Revenue</small>
+                    <b>${money(revenue)}</b>
+                </div>
+            </div>
+
+            <div class="notice">
+                Welcome to the bakery administration dashboard.
+                Manage products, inventory, users and orders here.
+            </div>
+
+            <button class="primary" onclick="openProductForm()">+ Add Cake</button>
+        `;
+    }
+
+    if (tab === "products") {
+        box.innerHTML = `
+            <button class="primary" onclick="openProductForm()">+ Add Cake</button>
+
+            <div class="tablewrap" style="margin-top:15px">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${products.map(function(p) {
+                            return `
+                            <tr>
+                                <td>${escapeHTML(p.name)}</td>
+                                <td>${escapeHTML(p.category)}</td>
+                                <td>${money(p.price)}</td>
+                                <td>${p.stock}</td>
+                                <td>
+                                    <button class="tablebtn" onclick="editProduct(${p.id})">Edit</button>
+                                    <button class="tablebtn" onclick="deleteProduct(${p.id})">Delete</button>
+                                </td>
+                            </tr>`;
+                        }).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    if (tab === "orders") {
+        if (!orders.length) {
+            box.innerHTML = '<div class="empty">No customer orders yet.</div>';
+            return;
+        }
+
+        box.innerHTML = `
+            <div class="tablewrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Shipping City</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${orders.map(function(order) {
+                            return `
+                            <tr>
+                                <td>${escapeHTML(order.id)}</td>
+                                <td>
+                                    ${escapeHTML(order.customer)}<br>
+                                    ${escapeHTML(order.email)}
+                                </td>
+                                <td>${escapeHTML(order.city)}</td>
+                                <td>${money(order.total)}</td>
+                                <td>${escapeHTML(order.status)}</td>
+                                <td>
+                                    <select class="field" onchange="updateOrderStatus('${order.id}',this.value)">
+                                        ${[
+                                            "Order Confirmed",
+                                            "Preparing",
+                                            "Ready to Ship",
+                                            "Out for Delivery",
+                                            "Delivered",
+                                            "Cancelled"
+                                        ].map(function(status) {
+                                            return `<option ${order.status === status ? "selected" : ""}>${status}</option>`;
+                                        }).join("")}
+                                    </select>
+                                </td>
+                            </tr>`;
+                        }).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    if (tab === "users") {
+        box.innerHTML = `
+            <div class="tablewrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Orders</th>
+                            <th>Shipping Location</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${users.map(function(user) {
+                            const userOrders = orders.filter(function(order) {
+                                return order.email === user.email;
+                            });
+
+                            return `
+                            <tr>
+                                <td>${escapeHTML(user.name)}</td>
+                                <td>${escapeHTML(user.email)}</td>
+                                <td>${userOrders.length}</td>
+                                <td>${escapeHTML(
+                                    [user.address,user.city,user.pin].filter(Boolean).join(", ") || "Not added"
+                                )}</td>
+                            </tr>`;
+                        }).join("") || '<tr><td colspan="4">No registered users.</td></tr>'}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+}
+
+function updateOrderStatus(id, status) {
+    const order = orders.find(function(o) {
+        return o.id === id;
+    });
+
+    if (!order) return;
+
+    order.status = status;
+    saveData();
+    toast("Order status updated.");
+    adminTab("orders");
+}
+
+// ========================================
+// ADMIN PRODUCT MANAGEMENT
+// ========================================
+
+function openProductForm() {
+    document.getElementById("productForm").reset();
+    document.getElementById("editProductId").value = "";
+    document.getElementById("productFormTitle").textContent = "Add a Cake";
+    showModal("productModal");
+}
+
+function editProduct(id) {
+    const product = products.find(function(p) {
+        return p.id === id;
+    });
+
+    if (!product) return;
+
+    document.getElementById("editProductId").value = product.id;
+    document.getElementById("pName").value = product.name;
+    document.getElementById("pCategory").value = product.category;
+    document.getElementById("pFlavor").value = product.flavor;
+    document.getElementById("pPrice").value = product.price;
+    document.getElementById("pStock").value = product.stock;
+    document.getElementById("pImage").value = product.image;
+    document.getElementById("pDescription").value = product.description;
+
+    document.getElementById("productFormTitle").textContent = "Edit Cake";
+
+    showModal("productModal");
+}
+
+function saveProduct(event) {
+    event.preventDefault();
+
+    const id = Number(document.getElementById("editProductId").value);
+
+    const product = {
+        id:id || Date.now(),
+        name:document.getElementById("pName").value.trim(),
+        category:document.getElementById("pCategory").value,
+        flavor:document.getElementById("pFlavor").value,
+        price:Number(document.getElementById("pPrice").value),
+        stock:Number(document.getElementById("pStock").value),
+        image:document.getElementById("pImage").value.trim() ||
+            "https://placehold.co/600x400/f8dfe5/6b3c4a?text=Velvet+Crumb",
+        description:document.getElementById("pDescription").value.trim(),
+        badge:"Fresh From Our Kitchen"
+    };
+
+    if (id) {
+        products = products.map(function(p) {
+            return p.id === id ? product : p;
+        });
+    } else {
+        products.unshift(product);
+    }
+
+    saveData();
+    closeModal("productModal");
+    renderProducts();
+    adminTab("products");
+    toast("Cake saved successfully.");
+}
+
+function deleteProduct(id) {
+    const product = products.find(function(p) {
+        return p.id === id;
+    });
+
+    if (!product) return;
+
+    if (!confirm("Delete " + product.name + "?")) return;
+
+    products = products.filter(function(p) {
+        return p.id !== id;
+    });
+
+    cart = cart.filter(function(item) {
+        return item.id !== id;
+    });
+
+    saveData();
+    updateCartCount();
+    renderProducts();
+    adminTab("products");
+    toast("Product deleted.");
+}
+
+function logout() {
+    currentUser = null;
+    saveData();
+    closeModal("adminModal");
+    closeModal("ordersModal");
+    toast("You have logged out.");
+}
+
+// ========================================
+// INITIALISE WEBSITE
+// ========================================
+
+renderProducts();
+updateCartCount();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gourmet Haven - Restaurant Management</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+:root{--green:#142d26;--gold:#d6a84f;--cream:#fff9ed}
+body{font-family:Segoe UI,sans-serif;background:var(--cream);color:#26332d}
+header{background:var(--green);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;color:var(--gold);font-weight:bold}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--gold)}
+section{padding:60px 7%}
+.title{text-align:center;margin-bottom:35px}
+.title h2{font-size:32px;color:var(--green)}
+.title p{color:#777;margin-top:8px}
+.hero{height:510px;position:relative;background:#142d26;overflow:hidden}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:1s}
+.slide.active{opacity:1}
+.hero-content{position:absolute;top:50%;left:10%;transform:translateY(-50%);color:white;z-index:2;max-width:550px}
+.hero h1{font-size:48px;color:var(--gold)}
+.hero p{line-height:1.8;margin-top:15px}
+.btn{display:inline-block;padding:11px 20px;background:var(--gold);color:#17251f;border:0;border-radius:5px;margin-top:15px;cursor:pointer;font-weight:bold;text-decoration:none}
+.btn:hover{background:#f1d38d}
+.arrow{position:absolute;top:50%;z-index:3;padding:12px;border:0;border-radius:50%;cursor:pointer;background:var(--gold)}
+.prev{left:15px}.next{right:15px}
+.features,.menu-grid,.reviews,.chef-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.feature,.review,.card{background:white;padding:22px;border-radius:12px;box-shadow:0 4px 15px #00000010}
+.feature{text-align:center}
+.feature span{font-size:35px}
+.feature h3{margin:12px;color:var(--green)}
+.menu-section,.gallery,.booking{background:#f1eadb}
+.categories{text-align:center;margin-bottom:25px}
+.categories button{padding:9px 17px;margin:5px;border:1px solid var(--green);border-radius:20px;background:white;cursor:pointer}
+.categories button.active,.categories button:hover{background:var(--green);color:white}
+.menu-card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 4px 15px #00000010}
+.menu-card img{width:100%;height:175px;object-fit:cover}
+.menu-info{padding:17px}
+.menu-info h3{color:var(--green)}
+.menu-info p{font-size:14px;color:#666;margin-top:8px}
+.price{color:#b7832e;font-weight:bold;margin-top:10px}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;align-items:center}
+.about img{width:100%;height:320px;object-fit:cover;border-radius:12px}
+.about p{line-height:1.8;margin-top:12px}
+.chef-grid{text-align:center}
+.chef-grid img{width:100%;height:230px;object-fit:cover;border-radius:10px}
+.chef-grid h3{margin-top:10px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.gallery-grid img{width:100%;height:210px;object-fit:cover;border-radius:10px}
+.offers{background:var(--green);color:white;text-align:center}
+.offers h2{color:var(--gold);margin-bottom:15px}
+.stars{color:orange;font-size:20px}
+.review{line-height:1.7}
+.form-box{max-width:650px;margin:auto;background:white;padding:30px;border-radius:12px;box-shadow:0 4px 20px #00000012}
+label{display:block;margin:13px 0 6px;font-weight:600}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:5px;font-size:15px}
+form button{width:100%}
+.message{text-align:center;margin-top:14px;color:green;font-weight:bold}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px}
+.contact-info{line-height:2.3}
+iframe{width:100%;height:260px;border:0;border-radius:10px;margin-top:15px}
+.offers-box{border:1px solid var(--gold);padding:30px;border-radius:12px;max-width:600px;margin:auto}
+footer{background:#10231d;color:white;text-align:center;padding:30px}
+footer span{color:var(--gold)}
+
+/* DASHBOARD */
+#adminArea{display:none;background:#eef1ed;padding:35px 4%;min-height:100vh}
+.dashboard-header{background:var(--green);color:white;padding:25px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.dashboard-header h2{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:25px 0}
+.stat{background:white;padding:20px;border-radius:10px;border-left:5px solid var(--gold);box-shadow:0 3px 10px #00000010}
+.stat p{color:#777;font-size:13px}
+.stat h2{color:var(--green);font-size:30px;margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}
+.tabs button{padding:12px 17px;border:0;background:#dce4dc;border-radius:6px;cursor:pointer;font-weight:bold}
+.tabs button.active{background:var(--green);color:white}
+.admin-section{display:none;background:white;padding:22px;border-radius:12px;overflow-x:auto}
+.admin-section.active{display:block}
+.admin-section h3{color:var(--green);margin-bottom:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+th{background:var(--green);color:white}
+tr:hover{background:#f8f6ef}
+.small-btn{padding:7px 10px;border:0;border-radius:4px;cursor:pointer;background:#e9e9e9;margin:2px}
+.delete{background:#f5dada;color:#a11}
+.approve{background:#d9efdf;color:#17602c}
+.status{padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold}
+.Pending{background:#fff0c9;color:#805600}
+.Confirmed{background:#d9efdf;color:#17602c}
+.Cancelled{background:#f5dada;color:#a11}
+.Completed{background:#dce4f5;color:#24467c}
+.admin-form{max-width:550px;margin:15px 0}
+.admin-form button{width:auto}
+.logout{background:#c94b43;color:white;padding:10px 17px;border:0;border-radius:5px;cursor:pointer}
+#userDashboard{display:none;max-width:900px;margin:25px auto;background:white;padding:25px;border-radius:12px}
+#userDashboard table{min-width:500px}
+@media(max-width:700px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero h1{font-size:35px}
+ .hero-content{left:8%;right:8%}
+ section{padding:45px 5%}
+ #adminArea{padding:20px 3%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🍽 GOURMET HAVEN</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#menu">Menu</a>
+<a href="#about">About</a>
+<a href="#gallery">Gallery</a>
+<a href="#offers">Offers</a>
+<a href="#booking">Reservation</a>
+<a href="#contact">Contact</a>
+<a href="#userLogin">User Login</a>
+<a href="#adminLogin">Admin</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<div class="hero" id="home">
+<div class="slide active" style="background-image:linear-gradient(#0008,#0008),url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1500')"></div>
+<div class="slide" style="background-image:linear-gradient(#0008,#0008),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1500')"></div>
+<div class="slide" style="background-image:linear-gradient(#0008,#0008),url('https://images.unsplash.com/photo-1547592180-85f173990554?w=1500')"></div>
+
+<div class="hero-content">
+<h1>Experience Fine Dining</h1>
+<p>Welcome to Gourmet Haven, where exceptional flavours, elegant ambience and unforgettable moments come together.</p>
+<a href="#menu" class="btn">Explore Menu</a>
+<a href="#booking" class="btn">Book a Table</a>
+</div>
+<button class="arrow prev" onclick="changeSlide(-1)">❮</button>
+<button class="arrow next" onclick="changeSlide(1)">❯</button>
+</div>
+
+<!-- FEATURES -->
+<section>
+<div class="title"><h2>Why Choose Us?</h2><p>Discover the art of exceptional dining.</p></div>
+<div class="features">
+<div class="feature"><span>🍲</span><h3>Fresh Ingredients</h3><p>Fresh ingredients and unforgettable flavours.</p></div>
+<div class="feature"><span>👨‍🍳</span><h3>Expert Chefs</h3><p>Creative dishes prepared by talented chefs.</p></div>
+<div class="feature"><span>🥂</span><h3>Elegant Ambience</h3><p>A sophisticated atmosphere for every occasion.</p></div>
+</div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+<div class="title"><h2>Our Signature Menu</h2><p>Explore our delicious dishes.</p></div>
+<div class="categories">
+<button class="active" onclick="filterMenu('all',this)">All</button>
+<button onclick="filterMenu('starter',this)">Starters</button>
+<button onclick="filterMenu('main',this)">Main Course</button>
+<button onclick="filterMenu('dessert',this)">Desserts</button>
+<button onclick="filterMenu('drink',this)">Drinks</button>
+</div>
+
+<div class="menu-grid" id="menuGrid">
+<div class="menu-card" data-category="starter"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600"><div class="menu-info"><h3>Garden Fresh Salad</h3><p>Fresh vegetables, olives and creamy dressing.</p><div class="price">₹249</div></div></div>
+<div class="menu-card" data-category="starter"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600"><div class="menu-info"><h3>Italian Bruschetta</h3><p>Toasted bread with tomatoes and basil.</p><div class="price">₹299</div></div></div>
+<div class="menu-card" data-category="main"><img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600"><div class="menu-info"><h3>Royal Indian Thali</h3><p>A combination of Indian delicacies.</p><div class="price">₹499</div></div></div>
+<div class="menu-card" data-category="main"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600"><div class="menu-info"><h3>Creamy Alfredo Pasta</h3><p>Italian pasta with parmesan and herbs.</p><div class="price">₹399</div></div></div>
+<div class="menu-card" data-category="main"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600"><div class="menu-info"><h3>Grilled Steak</h3><p>Grilled steak with vegetables.</p><div class="price">₹699</div></div></div>
+<div class="menu-card" data-category="dessert"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"><div class="menu-info"><h3>Chocolate Cake</h3><p>Rich chocolate cake with ganache.</p><div class="price">₹199</div></div></div>
+<div class="menu-card" data-category="dessert"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600"><div class="menu-info"><h3>Ice Cream Delight</h3><p>Vanilla ice cream with toppings.</p><div class="price">₹149</div></div></div>
+<div class="menu-card" data-category="drink"><img src="https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600"><div class="menu-info"><h3>Fresh Fruit Mocktail</h3><p>A refreshing blend of fruits and mint.</p><div class="price">₹179</div></div></div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<div class="about">
+<img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800">
+<div><h2>Our Story</h2><p>Gourmet Haven was established with a passion for creating extraordinary dining experiences. We combine traditional culinary inspiration with modern cooking techniques.</p><p>Our philosophy is simple: use fresh ingredients, serve delicious food and make every guest feel special.</p></div>
+</div>
+</section>
+
+<!-- CHEFS -->
+<section>
+<div class="title"><h2>Meet Our Chefs</h2><p>The talented people behind our dishes.</p></div>
+<div class="chef-grid">
+<div><img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=600"><h3>Chef Alexander</h3><p>Head Chef</p></div>
+<div><img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?w=600"><h3>Chef Sophia</h3><p>Pastry Specialist</p></div>
+<div><img src="https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=600"><h3>Chef Daniel</h3><p>Continental Chef</p></div>
+</div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+<div class="title"><h2>Our Gallery</h2><p>A glimpse into our dining experience.</p></div>
+<div class="gallery-grid">
+<img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600">
+<img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600">
+<img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600">
+<img src="https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?w=600">
+<img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600">
+<img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600">
+</div>
+</section>
+
+<!-- OFFERS -->
+<section class="offers" id="offers">
+<div class="offers-box"><h2>✨ Special Weekend Offer ✨</h2><h3>Get 20% OFF</h3><p>Enjoy selected dishes every Saturday and Sunday.</p><a href="#booking" class="btn">Book Now</a></div>
+</section>
+
+<!-- REVIEWS -->
+<section>
+<div class="title"><h2>Customer Reviews</h2><p>What our happy guests say.</p></div>
+<div class="reviews">
+<div class="review"><div class="stars">★★★★★</div><p>"Wonderful ambience and delicious food!"</p><b>- Olivia</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>"Excellent service and beautiful presentation."</p><b>- James</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>"Perfect place for family celebrations."</p><b>- Emma</b></div>
+</div>
+</section>
+
+<!-- RESERVATION -->
+<section class="booking" id="booking">
+<div class="title"><h2>Book Your Table</h2><p>Reserve your dining experience.</p></div>
+<div class="form-box">
+<form id="reservationForm">
+<label>Full Name</label><input id="guestName" required>
+<label>Email Address</label><input type="email" id="guestEmail" required>
+<label>Phone Number</label><input type="tel" id="guestPhone" pattern="[0-9]{10}" required>
+<label>Reservation Date</label><input type="date" id="date" required>
+<label>Reservation Time</label>
+<select id="time" required><option value="">Select Time</option><option>12:00 PM</option><option>01:00 PM</option><option>02:00 PM</option><option>06:00 PM</option><option>07:00 PM</option><option>08:00 PM</option><option>09:00 PM</option></select>
+<label>Number of Guests</label>
+<select id="guests" required><option value="">Select Guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<button class="btn">Confirm Reservation</button>
+</form>
+<p class="message" id="bookingMessage"></p>
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<div class="title"><h2>Contact Us</h2><p>We would love to hear from you.</p></div>
+<div class="contact-grid">
+<div class="contact-info">
+<h3>Gourmet Haven</h3>
+<p>📍 12 Aurora Avenue, Chennai, Tamil Nadu</p>
+<p>📞 +91 98765 43210</p>
+<p>✉️ contact@gourmethaven.example</p>
+<p>🕒 Monday - Sunday: 12 PM - 10 PM</p>
+<iframe src="https://maps.google.com/maps?q=Chennai%20Tamil%20Nadu&output=embed"></iframe>
+</div>
+<div class="form-box">
+<h3>Send an Enquiry</h3>
+<form id="contactForm">
+<label>Name</label><input id="contactName" required>
+<label>Email</label><input type="email" id="contactEmail" required>
+<label>Subject</label><input id="contactSubject" required>
+<label>Message</label><textarea id="contactText" rows="4" required></textarea>
+<button class="btn">Send Message</button>
+</form>
+<p id="contactMessage" class="message"></p>
+</div>
+</div>
+</section>
+
+<!-- USER LOGIN -->
+<section class="booking" id="userLogin">
+<div class="title"><h2>User Login / Registration</h2><p>Access your Gourmet Haven account.</p></div>
+<div class="form-box">
+<div class="categories">
+<button class="active" id="loginTab" onclick="showUserForm('login')">Login</button>
+<button id="registerTab" onclick="showUserForm('register')">Register</button>
+</div>
+
+<form id="loginForm">
+<label>Email</label><input type="email" id="loginEmail" required>
+<label>Password</label><input type="password" id="loginPassword" required>
+<button class="btn">User Login</button>
+</form>
+
+<form id="registerForm" style="display:none">
+<label>Full Name</label><input id="regName" required>
+<label>Email</label><input type="email" id="regEmail" required>
+<label>Phone Number</label><input type="tel" id="regPhone" pattern="[0-9]{10}" required>
+<label>Password</label><input type="password" id="regPassword" minlength="6" required>
+<button class="btn">Create Account</button>
+</form>
+
+<p class="message" id="userMessage"></p>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="userDashboard">
+<h2 id="userWelcome">Welcome!</h2>
+<p style="margin:12px 0">Your account and booking details.</p>
+<h3>My Reservations</h3>
+<div style="overflow-x:auto;margin-top:15px">
+<table>
+<thead><tr><th>Date</th><th>Time</th><th>Guests</th><th>Status</th></tr></thead>
+<tbody id="myBookings"></tbody>
+</table>
+</div>
+<button class="btn" onclick="userLogout()">Logout</button>
+</div>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin">
+<div class="title"><h2>Admin Login</h2><p>Restaurant administration portal.</p></div>
+<div class="form-box">
+<form id="adminForm">
+<label>Admin Username</label><input id="adminName" required>
+<label>Password</label><input type="password" id="adminPassword" required>
+<button class="btn">Admin Login</button>
+</form>
+<p class="message" id="adminMessage"></p>
+</div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminArea">
+
+<div class="dashboard-header">
+<div>
+<h2>🍽 GOURMET HAVEN</h2>
+<p>Restaurant Management Dashboard</p>
+</div>
+<button class="logout" onclick="adminLogout()">Logout</button>
+</div>
+
+<!-- STATISTICS -->
+<div class="stats">
+<div class="stat"><p>Total Registered Users</p><h2 id="totalUsers">0</h2></div>
+<div class="stat"><p>Total Bookings</p><h2 id="totalBookings">0</h2></div>
+<div class="stat"><p>Pending Bookings</p><h2 id="pendingBookings">0</h2></div>
+<div class="stat"><p>Confirmed Bookings</p><h2 id="confirmedBookings">0</h2></div>
+<div class="stat"><p>Cancelled Bookings</p><h2 id="cancelledBookings">0</h2></div>
+<div class="stat"><p>Total Enquiries</p><h2 id="totalEnquiries">0</h2></div>
+</div>
+
+<!-- DASHBOARD TABS -->
+<div class="tabs">
+<button class="active" onclick="openTab('overview',this)">Overview</button>
+<button onclick="openTab('users',this)">User Details</button>
+<button onclick="openTab('bookings',this)">Bookings</button>
+<button onclick="openTab('menuManagement',this)">Menu Management</button>
+<button onclick="openTab('enquiries',this)">Enquiries</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="admin-section active" id="overview">
+<h3>Admin Overview</h3>
+<p>Welcome to the Gourmet Haven management system.</p>
+<p style="margin-top:12px">Use the dashboard tabs to view registered customers, manage table reservations, update food menu items and handle customer enquiries.</p>
+<h3 style="margin-top:25px">Latest Reservations</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Customer</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th></tr></thead>
+<tbody id="recentBookings"></tbody>
+</table>
+</div>
+</div>
+
+<!-- USER DETAILS -->
+<div class="admin-section" id="users">
+<h3>Registered User Details</h3>
+<input id="userSearch" placeholder="Search by name, email or phone..." oninput="renderUsers()" style="max-width:400px;margin-bottom:15px">
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Registration</th><th>Action</th></tr>
+</thead>
+<tbody id="userList"></tbody>
+</table>
+</div>
+</div>
+
+<!-- BOOKINGS -->
+<div class="admin-section" id="bookings">
+<h3>Reservation Management</h3>
+<input id="bookingSearch" placeholder="Search customer name or email..." oninput="renderBookings()" style="max-width:400px;margin-bottom:15px">
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr><th>ID</th><th>Customer</th><th>Email</th><th>Phone</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="bookingList"></tbody>
+</table>
+</div>
+</div>
+
+<!-- MENU MANAGEMENT -->
+<div class="admin-section" id="menuManagement">
+<h3>Add New Menu Item</h3>
+<form class="admin-form" id="addMenuForm">
+<label>Dish Name</label><input id="dishName" required>
+<label>Description</label><input id="dishDescription" required>
+<label>Price (₹)</label><input type="number" id="dishPrice" min="1" required>
+<label>Category</label>
+<select id="dishCategory">
+<option value="starter">Starters</option>
+<option value="main">Main Course</option>
+<option value="dessert">Desserts</option>
+<option value="drink">Drinks</option>
+</select>
+<button class="btn">Add Menu Item</button>
+</form>
+<p class="message" id="menuMessage"></p>
+<h3 style="margin-top:25px">Existing Menu Items</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Dish Name</th><th>Description</th><th>Price</th><th>Category</th><th>Action</th></tr></thead>
+<tbody id="adminMenuList"></tbody>
+</table>
+</div>
+</div>
+
+<!-- ENQUIRIES -->
+<div class="admin-section" id="enquiries">
+<h3>Customer Enquiries and Messages</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Action</th></tr></thead>
+<tbody id="enquiryList"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<footer>
+<h2><span>GOURMET HAVEN</span></h2>
+<p>Where Every Meal Becomes a Memory.</p>
+<p>© 2026 Gourmet Haven. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+// DATABASE USING LOCAL STORAGE
+
+let users = JSON.parse(localStorage.getItem("ghUsers") || "[]");
+let bookings = JSON.parse(localStorage.getItem("ghBookings") || "[]");
+let enquiries = JSON.parse(localStorage.getItem("ghEnquiries") || "[]");
+let menuItems = JSON.parse(localStorage.getItem("ghMenu") || "[]");
+
+let currentUser = null;
+let adminLoggedIn = false;
+
+function saveData(){
+ localStorage.setItem("ghUsers",JSON.stringify(users));
+ localStorage.setItem("ghBookings",JSON.stringify(bookings));
+ localStorage.setItem("ghEnquiries",JSON.stringify(enquiries));
+ localStorage.setItem("ghMenu",JSON.stringify(menuItems));
+}
+
+// SAFE TEXT DISPLAY
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+// CAROUSEL
+
+let currentSlide=0;
+const slides=document.querySelectorAll(".slide");
+
+function changeSlide(direction){
+ slides.forEach(s=>s.classList.remove("active"));
+ currentSlide=(currentSlide+direction+slides.length)%slides.length;
+ slides[currentSlide].classList.add("active");
+}
+setInterval(()=>changeSlide(1),4000);
+
+// MENU FILTER
+
+function filterMenu(category,button){
+ document.querySelectorAll(".menu-card").forEach(card=>{
+ card.style.display=category==="all"||card.dataset.category===category?"block":"none";
+ });
+ document.querySelectorAll(".categories button").forEach(b=>{
+ b.classList.remove("active");
+ });
+ button.classList.add("active");
+}
+
+// DATE
+
+const dateInput=document.getElementById("date");
+
+function setMinDate(){
+ const now=new Date();
+ dateInput.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().split("T")[0];
+}
+setMinDate();
+
+// USER REGISTRATION
+
+function showUserForm(type){
+ document.getElementById("loginForm").style.display=type==="login"?"block":"none";
+ document.getElementById("registerForm").style.display=type==="register"?"block":"none";
+ document.getElementById("loginTab").classList.toggle("active",type==="login");
+ document.getElementById("registerTab").classList.toggle("active",type==="register");
+ document.getElementById("userMessage").textContent="";
+}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let name=document.getElementById("regName").value.trim();
+ let email=document.getElementById("regEmail").value.trim().toLowerCase();
+ let phone=document.getElementById("regPhone").value;
+ let password=document.getElementById("regPassword").value;
+
+ if(users.some(u=>u.email===email)){
+ document.getElementById("userMessage").textContent="Email already registered!";
+ return;
+ }
+
+ users.push({
+ id:Date.now(),
+ name,email,phone,password,
+ registered:new Date().toLocaleDateString()
+ });
+
+ saveData();
+ this.reset();
+ document.getElementById("userMessage").textContent="Registration successful! Please login.";
+ showUserForm("login");
+});
+
+// USER LOGIN
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ let password=document.getElementById("loginPassword").value;
+
+ let user=users.find(u=>u.email===email&&u.password===password);
+
+ if(user){
+ currentUser=user;
+ document.getElementById("userDashboard").style.display="block";
+ document.getElementById("userWelcome").textContent="Welcome, "+user.name+"!";
+ document.getElementById("userMessage").textContent="Login successful!";
+ document.getElementById("guestName").value=user.name;
+ document.getElementById("guestEmail").value=user.email;
+ document.getElementById("guestPhone").value=user.phone;
+ renderMyBookings();
+ this.reset();
+ }else{
+ document.getElementById("userMessage").textContent="Invalid login details. Please register first.";
+ }
+});
+
+// USER BOOKINGS
+
+function renderMyBookings(){
+ let body=document.getElementById("myBookings");
+ body.innerHTML="";
+
+ let my=bookings.filter(b=>b.email===currentUser.email);
+
+ if(!my.length){
+ body.innerHTML="<tr><td colspan='4'>No reservations found.</td></tr>";
+ return;
+ }
+
+ my.forEach(b=>{
+ let row=body.insertRow();
+ [b.date,b.time,b.guests,b.status].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+ row.cells[3].className="status "+b.status;
+ });
+}
+
+function userLogout(){
+ currentUser=null;
+ document.getElementById("userDashboard").style.display="none";
+ document.getElementById("userMessage").textContent="Logged out successfully.";
+}
+
+// RESERVATION
+
+document.getElementById("reservationForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let email=document.getElementById("guestEmail").value.trim().toLowerCase();
+
+ if(currentUser && email!==currentUser.email){
+ document.getElementById("bookingMessage").textContent="Please use your logged-in email address.";
+ return;
+ }
+
+ let booking={
+ id:Date.now(),
+ name:document.getElementById("guestName").value,
+ email:email,
+ phone:document.getElementById("guestPhone").value,
+ date:dateInput.value,
+ time:document.getElementById("time").value,
+ guests:document.getElementById("guests").value,
+ status:"Pending"
+ };
+
+ bookings.push(booking);
+ saveData();
+
+ document.getElementById("bookingMessage").textContent=
+ "Reservation submitted! Your booking status is Pending.";
+
+ this.reset();
+ setMinDate();
+
+ if(currentUser){
+ document.getElementById("guestName").value=currentUser.name;
+ document.getElementById("guestEmail").value=currentUser.email;
+ document.getElementById("guestPhone").value=currentUser.phone;
+ renderMyBookings();
+ }
+
+ if(adminLoggedIn)refreshDashboard();
+});
+
+// CONTACT ENQUIRY
+
+document.getElementById("contactForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ enquiries.push({
+ id:Date.now(),
+ name:document.getElementById("contactName").value,
+ email:document.getElementById("contactEmail").value,
+ subject:document.getElementById("contactSubject").value,
+ message:document.getElementById("contactText").value
+ });
+
+ saveData();
+
+ document.getElementById("contactMessage").textContent="Your enquiry has been submitted successfully!";
+ this.reset();
+
+ if(adminLoggedIn)refreshDashboard();
+});
+
+// ADMIN LOGIN
+
+document.getElementById("adminForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let username=document.getElementById("adminName").value;
+ let password=document.getElementById("adminPassword").value;
+
+ if(username==="admin"&&password==="admin123"){
+ adminLoggedIn=true;
+ document.getElementById("adminArea").style.display="block";
+ document.getElementById("adminMessage").textContent="Admin login successful!";
+ document.getElementById("adminArea").scrollIntoView({behavior:"smooth"});
+ this.reset();
+ refreshDashboard();
+ }else{
+ document.getElementById("adminMessage").textContent="Invalid admin username or password!";
+ }
+});
+
+// ADMIN LOGOUT
+
+function adminLogout(){
+ adminLoggedIn=false;
+ document.getElementById("adminArea").style.display="none";
+ document.getElementById("adminMessage").textContent="Admin logged out.";
+ document.getElementById("adminLogin").scrollIntoView({behavior:"smooth"});
+}
+
+// DASHBOARD TABS
+
+function openTab(id,button){
+ document.querySelectorAll(".admin-section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ button.classList.add("active");
+}
+
+// DASHBOARD REFRESH
+
+function refreshDashboard(){
+ document.getElementById("totalUsers").textContent=users.length;
+ document.getElementById("totalBookings").textContent=bookings.length;
+ document.getElementById("pendingBookings").textContent=bookings.filter(b=>b.status==="Pending").length;
+ document.getElementById("confirmedBookings").textContent=bookings.filter(b=>b.status==="Confirmed").length;
+ document.getElementById("cancelledBookings").textContent=bookings.filter(b=>b.status==="Cancelled").length;
+ document.getElementById("totalEnquiries").textContent=enquiries.length;
+
+ renderUsers();
+ renderBookings();
+ renderMenu();
+ renderEnquiries();
+ renderRecent();
+}
+
+// USER DETAILS
+
+function renderUsers(){
+ let body=document.getElementById("userList");
+ body.innerHTML="";
+ let search=document.getElementById("userSearch").value.toLowerCase();
+
+ let filtered=users.filter(u=>
+ (u.name+" "+u.email+" "+u.phone).toLowerCase().includes(search)
+ );
+
+ filtered.forEach(u=>{
+ let row=body.insertRow();
+ [u.id,u.name,u.email,u.phone,u.registered].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+
+ let action=row.insertCell();
+ let button=document.createElement("button");
+ button.className="small-btn delete";
+ button.textContent="Delete";
+ button.onclick=()=>{
+ if(confirm("Delete this user and their reservation records?")){
+ users=users.filter(x=>x.id!==u.id);
+ bookings=bookings.filter(b=>b.email!==u.email);
+ saveData();
+ refreshDashboard();
+ }
+ };
+ action.appendChild(button);
+ });
+
+ if(!filtered.length){
+ body.innerHTML="<tr><td colspan='6'>No registered users found.</td></tr>";
+ }
+}
+
+// BOOKING MANAGEMENT
+
+function renderBookings(){
+ let body=document.getElementById("bookingList");
+ body.innerHTML="";
+ let search=document.getElementById("bookingSearch").value.toLowerCase();
+
+ let filtered=bookings.filter(b=>
+ (b.name+" "+b.email).toLowerCase().includes(search)
+ );
+
+ filtered.forEach(b=>{
+ let row=body.insertRow();
+
+ [b.id,b.name,b.email,b.phone,b.date,b.time,b.guests].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+
+ let statusCell=row.insertCell();
+ let select=document.createElement("select");
+
+ ["Pending","Confirmed","Cancelled","Completed"].forEach(status=>{
+ let option=document.createElement("option");
+ option.value=status;
+ option.textContent=status;
+ if(b.status===status)option.selected=true;
+ select.appendChild(option);
+ });
+
+ select.onchange=()=>{
+ b.status=select.value;
+ saveData();
+ refreshDashboard();
+ if(currentUser)renderMyBookings();
+ };
+
+ statusCell.appendChild(select);
+
+ let action=row.insertCell();
+ let del=document.createElement("button");
+ del.className="small-btn delete";
+ del.textContent="Delete";
+ del.onclick=()=>{
+ if(confirm("Delete this reservation?")){
+ bookings=bookings.filter(x=>x.id!==b.id);
+ saveData();
+ refreshDashboard();
+ if(currentUser)renderMyBookings();
+ }
+ };
+ action.appendChild(del);
+ });
+
+ if(!filtered.length){
+ body.innerHTML="<tr><td colspan='9'>No bookings found.</td></tr>";
+ }
+}
+
+// RECENT BOOKINGS
+
+function renderRecent(){
+ let body=document.getElementById("recentBookings");
+ body.innerHTML="";
+
+ bookings.slice(-5).reverse().forEach(b=>{
+ let row=body.insertRow();
+ [b.name,b.date,b.time,b.guests,b.status].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+ });
+
+ if(!bookings.length){
+ body.innerHTML="<tr><td colspan='5'>No reservations yet.</td></tr>";
+ }
+}
+
+// MENU MANAGEMENT
+
+document.getElementById("addMenuForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let item={
+ id:Date.now(),
+ name:document.getElementById("dishName").value,
+ description:document.getElementById("dishDescription").value,
+ price:document.getElementById("dishPrice").value,
+ category:document.getElementById("dishCategory").value
+ };
+
+ menuItems.push(item);
+ saveData();
+ renderMenu();
+ this.reset();
+
+ document.getElementById("menuMessage").textContent="New menu item added successfully!";
+});
+
+function renderMenu(){
+ let body=document.getElementById("adminMenuList");
+ body.innerHTML="";
+
+ menuItems.forEach(item=>{
+ let row=body.insertRow();
+ [item.name,item.description,"₹"+item.price,item.category].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+
+ let action=row.insertCell();
+ let del=document.createElement("button");
+ del.textContent="Delete";
+ del.className="small-btn delete";
+ del.onclick=()=>{
+ menuItems=menuItems.filter(x=>x.id!==item.id);
+ saveData();
+ renderMenu();
+ };
+ action.appendChild(del);
+ });
+
+ if(!menuItems.length){
+ body.innerHTML="<tr><td colspan='5'>No additional menu items added.</td></tr>";
+ }
+}
+
+// ENQUIRY MANAGEMENT
+
+function renderEnquiries(){
+ let body=document.getElementById("enquiryList");
+ body.innerHTML="";
+
+ enquiries.forEach(enquiry=>{
+ let row=body.insertRow();
+ [enquiry.name,enquiry.email,enquiry.subject,enquiry.message].forEach(v=>{
+ row.insertCell().textContent=v;
+ });
+
+ let action=row.insertCell();
+ let del=document.createElement("button");
+ del.textContent="Delete";
+ del.className="small-btn delete";
+ del.onclick=()=>{
+ enquiries=enquiries.filter(x=>x.id!==enquiry.id);
+ saveData();
+ refreshDashboard();
+ };
+ action.appendChild(del);
+ });
+
+ if(!enquiries.length){
+ body.innerHTML="<tr><td colspan='5'>No enquiries received.</td></tr>";
+ }
+}
+
+</script>
+</body>
+</html>

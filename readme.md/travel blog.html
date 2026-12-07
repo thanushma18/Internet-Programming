@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WanderWorld | Travel Blog</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f7f4;color:#202b35;line-height:1.6}
+header{background:#142b3b;color:white;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold;color:#ffb36b}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;cursor:pointer;font-size:14px}
+nav a:hover{color:#ffb36b}
+button{border:0;padding:10px 16px;border-radius:6px;cursor:pointer;font-weight:bold;background:#ed8747;color:white}
+button:hover{opacity:.85}
+.secondary{background:#243e50}
+.danger{background:#c64e4e}
+.container{width:90%;max-width:1150px;margin:30px auto}
+.hero{min-height:390px;background:linear-gradient(90deg,rgba(10,28,40,.8),rgba(10,28,40,.15)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85') center/cover;color:white;padding:90px 9%;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:48px;max-width:650px;line-height:1.15}
+.hero p{max-width:550px;margin:17px 0;font-size:17px}
+.section-title{margin-bottom:20px;font-size:27px;color:#183449}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px #00000012}
+.card img{width:100%;height:190px;object-fit:cover}
+.card-body{padding:17px}
+.card h3{margin-bottom:8px;color:#183449}
+.card p{color:#59636a;font-size:14px}
+.card button{margin-top:12px}
+.tag{display:inline-block;background:#fff0e3;color:#a74f20;padding:4px 9px;border-radius:20px;font-size:12px;margin:5px 4px 8px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+input,select,textarea{padding:11px;border:1px solid #ccd2d5;border-radius:6px;width:100%;font:inherit;background:white}
+.toolbar input{max-width:350px}
+.toolbar select{max-width:200px}
+.form-box{background:white;padding:25px;border-radius:12px;max-width:480px;margin:35px auto;box-shadow:0 5px 20px #00000012}
+.form-box h2{margin-bottom:15px;color:#183449}
+.form-box input,.form-box textarea,.form-box select{margin:7px 0 13px}
+.form-box button{width:100%;margin-top:8px}
+.small{font-size:13px;color:#667}
+.link{color:#c76531;cursor:pointer;text-decoration:underline}
+#map{height:400px;border-radius:12px;z-index:1}
+.article-image{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin:15px 0}
+.article-content{background:white;padding:25px;border-radius:12px}
+.article-content p{margin:12px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}
+.gallery img{width:100%;height:145px;object-fit:cover;border-radius:8px;cursor:pointer}
+.gallery img:hover{opacity:.8}
+.comment{background:#f1f4f4;padding:12px;border-radius:8px;margin:10px 0}
+footer{background:#142b3b;color:white;text-align:center;padding:25px;margin-top:50px}
+.hidden{display:none!important}
+.panel{background:white;padding:22px;border-radius:12px;margin:20px 0;box-shadow:0 3px 14px #00000010}
+.panel h3{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+th{background:#eaf0f1}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+#lightbox{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:9999}
+#lightbox img{max-width:90%;max-height:85vh;border-radius:10px}
+#lightbox button{position:absolute;top:20px;right:20px}
+#lightbox .prev{left:20px;right:auto;top:50%}
+#lightbox .next{right:20px;top:50%}
+.notice{padding:12px;background:#e9f5ed;border-radius:7px;margin:10px 0;color:#24633b}
+.checklist label{display:block;margin:9px 0}
+@media(max-width:650px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero h1{font-size:34px}
+ .hero{padding:65px 7%}
+ .container{width:94%}
+ table{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">✈ WanderWorld</div>
+ <nav>
+  <a onclick="showPage('home')">Home</a>
+  <a onclick="showPage('blogs')">Travel Blogs</a>
+  <a onclick="showPage('destinations')">Destinations</a>
+  <a onclick="showPage('mapPage')">Travel Map</a>
+  <a onclick="showPage('about')">About</a>
+  <a onclick="showPage('resources')">Resources</a>
+  <a onclick="showPage('login')">User Login</a>
+  <a onclick="showPage('adminLogin')">Admin Login</a>
+  <a onclick="logout()" id="logoutLink" class="hidden">Logout</a>
+ </nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="page">
+ <div class="hero">
+  <h1>Explore the World, One Journey at a Time.</h1>
+  <p>Discover beautiful destinations, inspiring travel stories, photography and useful travel tips from around the world.</p>
+  <button onclick="showPage('blogs')">Explore Travel Stories</button>
+ </div>
+ <div class="container">
+  <h2 class="section-title">Featured Travel Stories</h2>
+  <div class="grid" id="featuredBlogs"></div>
+  <br>
+  <h2 class="section-title">Popular Destinations</h2>
+  <div class="grid" id="homeDestinations"></div>
+ </div>
+</section>
+
+<!-- BLOGS -->
+<section id="blogs" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">Travel Blog Articles</h2>
+  <div class="toolbar">
+   <input id="searchBlog" placeholder="Search by destination or keyword..." oninput="renderBlogs()">
+   <select id="categoryFilter" onchange="renderBlogs()">
+    <option value="">All Categories</option>
+    <option>Adventure</option><option>Destination</option>
+    <option>Food</option><option>Culture</option>
+   </select>
+   <select id="regionFilter" onchange="renderBlogs()">
+    <option value="">All Regions</option>
+    <option>India</option><option>Europe</option><option>Asia</option>
+   </select>
+  </div>
+  <div class="grid" id="blogGrid"></div>
+ </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section id="destinations" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">Explore Destinations</h2>
+  <p>Discover popular travel destinations and open their related travel stories.</p><br>
+  <div class="grid" id="destinationGrid"></div>
+ </div>
+</section>
+
+<!-- MAP -->
+<section id="mapPage" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">Interactive Travel Map</h2>
+  <p>Select a map marker to explore the related travel destination and article.</p><br>
+  <div id="map"></div>
+ </div>
+</section>
+
+<!-- ARTICLE -->
+<section id="article" class="page hidden">
+ <div class="container">
+  <button class="secondary" onclick="showPage('blogs')">← Back to Blogs</button>
+  <div id="articleDetails" class="article-content" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<!-- USER LOGIN -->
+<section id="login" class="page hidden">
+ <div class="form-box">
+  <h2>User Login</h2>
+  <p class="small">Sign in to comment on articles and save your favourite travel stories.</p>
+  <form onsubmit="userLogin(event)">
+   <label>Email Address</label>
+   <input type="email" id="loginEmail" required placeholder="Enter your email">
+   <label>Password</label>
+   <input type="password" id="loginPassword" required placeholder="Enter password">
+   <button type="submit">Login</button>
+  </form>
+  <p style="margin-top:15px">New user? <span class="link" onclick="showPage('register')">Create an account</span></p>
+ </div>
+</section>
+
+<!-- USER REGISTRATION -->
+<section id="register" class="page hidden">
+ <div class="form-box">
+  <h2>Create User Account</h2>
+  <form onsubmit="registerUser(event)">
+   <label>Full Name</label>
+   <input id="regName" required placeholder="Enter your name">
+   <label>Email Address</label>
+   <input id="regEmail" type="email" required placeholder="Enter your email">
+   <label>Password</label>
+   <input id="regPassword" type="password" minlength="4" required placeholder="Create a password">
+   <button type="submit">Register</button>
+  </form>
+  <p style="margin-top:15px">Already registered? <span class="link" onclick="showPage('login')">Login here</span></p>
+ </div>
+</section>
+
+<!-- USER PROFILE -->
+<section id="profile" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">My Travel Account</h2>
+  <div class="panel" id="profileInfo"></div>
+  <div class="panel">
+   <h3>My Favourite Articles</h3>
+   <div class="grid" id="favouritesGrid"></div>
+  </div>
+  <div class="panel">
+   <h3>My Comments</h3>
+   <div id="myComments"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin" class="page hidden">
+ <div class="form-box">
+  <h2>Administrator Login</h2>
+  <p class="small">Authorized administrators only.</p>
+  <form onsubmit="adminLogin(event)">
+   <label>Admin Email</label>
+   <input type="email" id="adminEmail" required placeholder="Admin email">
+   <label>Password</label>
+   <input type="password" id="adminPassword" required placeholder="Admin password">
+   <button type="submit">Admin Login</button>
+  </form>
+  <p class="small" style="margin-top:14px">Demo: admin@wanderworld.com / admin123</p>
+ </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">Administrator Dashboard</h2>
+  <div class="grid">
+   <div class="panel"><h3>Total Articles</h3><h2 id="totalArticles">0</h2></div>
+   <div class="panel"><h3>Registered Users</h3><h2 id="totalUsers">0</h2></div>
+   <div class="panel"><h3>Total Comments</h3><h2 id="totalComments">0</h2></div>
+  </div>
+
+  <div class="panel">
+   <h3>Add / Edit Travel Article</h3>
+   <form onsubmit="saveArticle(event)">
+    <input type="hidden" id="editId">
+    <label>Article Title</label>
+    <input id="postTitle" required placeholder="Enter article title">
+    <label>Destination</label>
+    <input id="postDestination" required placeholder="Example: Manali">
+    <label>Region</label>
+    <select id="postRegion"><option>India</option><option>Europe</option><option>Asia</option></select>
+    <label>Category</label>
+    <select id="postCategory"><option>Destination</option><option>Adventure</option><option>Food</option><option>Culture</option></select>
+    <label>Cover Image URL</label>
+    <input id="postImage" required placeholder="Paste image URL">
+    <label>Travel Story</label>
+    <textarea id="postStory" rows="5" required placeholder="Write the travel story..."></textarea>
+    <label>Travel Tips</label>
+    <textarea id="postTips" rows="3" placeholder="Enter useful travel tips"></textarea>
+    <label>Gallery Image URLs (separate with commas)</label>
+    <textarea id="postGallery" rows="2" placeholder="Image URL 1, Image URL 2"></textarea>
+    <button type="submit">Save Article</button>
+    <button type="button" class="secondary" onclick="clearArticleForm()">Clear Form</button>
+   </form>
+  </div>
+
+  <div class="panel">
+   <h3>Manage Travel Articles</h3>
+   <div style="overflow-x:auto">
+    <table><thead><tr><th>Title</th><th>Destination</th><th>Category</th><th>Actions</th></tr></thead>
+    <tbody id="adminArticles"></tbody></table>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Manage Registered Users</h3>
+   <div style="overflow-x:auto">
+    <table><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead>
+    <tbody id="adminUsers"></tbody></table>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Manage Reader Comments</h3>
+   <div id="adminComments"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">About WanderWorld</h2>
+  <div class="panel">
+   <img class="article-image" src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80">
+   <h2>Our Travel Story</h2>
+   <p>WanderWorld is a travel blog platform created to inspire people to explore new places and experience different cultures. It provides travel articles, destination information, photography and practical travel advice.</p>
+   <p>Our aim is to make travel information easy to discover and help readers plan memorable journeys.</p>
+   <h3>Our Interests</h3>
+   <p>Adventure travel, nature, photography, local food, history and cultural experiences.</p>
+  </div>
+ </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources" class="page hidden">
+ <div class="container">
+  <h2 class="section-title">Travel Resources and Tips</h2>
+  <div class="grid">
+   <div class="panel">
+    <h3>Travel Packing Checklist</h3>
+    <div class="checklist">
+     <label><input type="checkbox" style="width:auto"> Clothes and footwear</label>
+     <label><input type="checkbox" style="width:auto"> Identity documents</label>
+     <label><input type="checkbox" style="width:auto"> Mobile phone and charger</label>
+     <label><input type="checkbox" style="width:auto"> Medicines and first-aid kit</label>
+     <label><input type="checkbox" style="width:auto"> Toiletries</label>
+     <label><input type="checkbox" style="width:auto"> Travel tickets</label>
+     <label><input type="checkbox" style="width:auto"> Camera and accessories</label>
+    </div>
+   </div>
+   <div class="panel">
+    <h3>Travel Planning Tips</h3>
+    <p>• Research your destination before travelling.</p>
+    <p>• Prepare a realistic travel budget.</p>
+    <p>• Check weather conditions.</p>
+    <p>• Book accommodation in advance.</p>
+    <p>• Keep important documents safe.</p>
+    <p>• Respect local culture and traditions.</p>
+   </div>
+   <div class="panel">
+    <h3>Useful Travel Resources</h3>
+    <p>• Maps and navigation applications</p>
+    <p>• Weather forecast services</p>
+    <p>• Public transport information</p>
+    <p>• Accommodation booking services</p>
+    <p>• Local tourism websites</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <h3>✈ WanderWorld Travel Blog</h3>
+ <p>Explore destinations. Discover stories. Create memories.</p>
+ <p>© 2026 WanderWorld. All Rights Reserved.</p>
+</footer>
+
+<div id="lightbox">
+ <button onclick="closeLightbox()">✕</button>
+ <button class="prev" onclick="changeLightbox(-1)">❮</button>
+ <img id="lightboxImage" src="">
+ <button class="next" onclick="changeLightbox(1)">❯</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// DEMO ADMIN ACCOUNT
+const ADMIN_EMAIL="admin@wanderworld.com";
+const ADMIN_PASSWORD="admin123";
+
+const starterArticles=[
+ {id:1,title:"A Beautiful Journey Through Manali",destination:"Manali",region:"India",category:"Adventure",
+ image:"https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
+ story:"Manali is a beautiful hill station surrounded by the Himalayas. The destination offers mountain views, peaceful valleys, adventure activities and pleasant weather. Visitors can explore Solang Valley, Old Manali and nearby mountain villages. The natural scenery makes it an excellent destination for nature lovers.",
+ tips:"Carry warm clothes, check road conditions and plan outdoor activities according to the weather.",
+ gallery:["https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80"]},
+ {id:2,title:"Exploring the Streets of Paris",destination:"Paris",region:"Europe",category:"Culture",
+ image:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80",
+ story:"Paris is known for its architecture, museums, cafes and beautiful streets. Visitors can explore the Eiffel Tower, Louvre Museum and the Seine river. The city offers a wonderful combination of history, art and modern lifestyle.",
+ tips:"Use public transport, wear comfortable shoes and book popular attractions early.",
+ gallery:["https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=900&q=80"]},
+ {id:3,title:"Discovering the Beauty of Tokyo",destination:"Tokyo",region:"Asia",category:"Food",
+ image:"https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80",
+ story:"Tokyo combines traditional Japanese culture with modern city life. Visitors can explore temples, shopping districts, gardens and local food markets. The city is famous for its efficient transport system and unique experiences.",
+ tips:"Carry a transport card, respect local customs and explore local food markets.",
+ gallery:["https://images.unsplash.com/photo-1513407030348-c983a97b98d8?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=900&q=80"]},
+ {id:4,title:"A Peaceful Visit to Bali",destination:"Bali",region:"Asia",category:"Destination",
+ image:"https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80",
+ story:"Bali is famous for tropical beaches, temples, green rice terraces and welcoming culture. Visitors can enjoy nature, traditional food and relaxing coastal destinations.",
+ tips:"Respect temple traditions, carry sunscreen and check local transport options.",
+ gallery:["https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=900&q=80"]},
+ {id:5,title:"Exploring the Heritage of Rome",destination:"Rome",region:"Europe",category:"Culture",
+ image:"https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=900&q=80",
+ story:"Rome is a historic city filled with ancient architecture, museums and beautiful public squares. The Colosseum, Roman Forum and Trevi Fountain are among its popular attractions.",
+ tips:"Visit historic places early in the day and wear comfortable walking shoes.",
+ gallery:["https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=900&q=80"]},
+ {id:6,title:"Discovering Chennai",destination:"Chennai",region:"India",category:"Food",
+ image:"https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=900&q=80",
+ story:"Chennai is a vibrant coastal city known for its beaches, temples, music, culture and traditional South Indian food. Visitors can explore Marina Beach, historic landmarks and local markets.",
+ tips:"Try local cuisine, plan beach visits during cooler hours and use reliable transport.",
+ gallery:["https://images.unsplash.com/photo-1590050752117-23a9d7fc4b8d?auto=format&fit=crop&w=900&q=80"]}
+];
+
+let articles=JSON.parse(localStorage.getItem("ww_articles"))||starterArticles;
+let users=JSON.parse(localStorage.getItem("ww_users"))||[];
+let comments=JSON.parse(localStorage.getItem("ww_comments"))||[];
+let favourites=JSON.parse(localStorage.getItem("ww_favourites"))||{};
+let currentUser=JSON.parse(sessionStorage.getItem("ww_user"))||null;
+let isAdmin=sessionStorage.getItem("ww_admin")==="true";
+let currentArticle=null;
+let map=null;
+let lightboxImages=[];
+let lightboxIndex=0;
+
+function saveAll(){
+ localStorage.setItem("ww_articles",JSON.stringify(articles));
+ localStorage.setItem("ww_users",JSON.stringify(users));
+ localStorage.setItem("ww_comments",JSON.stringify(comments));
+ localStorage.setItem("ww_favourites",JSON.stringify(favourites));
+}
+
+function showPage(id){
+ if(id==="admin"&&!isAdmin){alert("Please login as administrator.");id="adminLogin"}
+ if(id==="profile"&&!currentUser){alert("Please login first.");id="login"}
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.getElementById("logoutLink").classList.toggle("hidden",!currentUser&&!isAdmin);
+ window.scrollTo(0,0);
+ if(id==="home")renderHome();
+ if(id==="blogs")renderBlogs();
+ if(id==="destinations")renderDestinations();
+ if(id==="mapPage")setTimeout(initMap,150);
+ if(id==="admin"&&isAdmin)renderAdmin();
+ if(id==="profile"&&currentUser)renderProfile();
+}
+
+function cardHTML(a){
+ return `<div class="card">
+ <img src="${safe(a.image)}" alt="${safe(a.title)}">
+ <div class="card-body">
+ <span class="tag">${safe(a.category)}</span>
+ <span class="tag">${safe(a.region)}</span>
+ <h3>${safe(a.title)}</h3>
+ <p>${safe(a.destination)}</p>
+ <button onclick="openArticle(${a.id})">Read Article</button>
+ </div></div>`;
+}
+
+function renderHome(){
+ document.getElementById("featuredBlogs").innerHTML=articles.slice(0,3).map(cardHTML).join("");
+ document.getElementById("homeDestinations").innerHTML=articles.slice(0,3).map(a=>`
+ <div class="card"><img src="${safe(a.image)}"><div class="card-body">
+ <h3>${safe(a.destination)}</h3><p>Explore the destination and discover its travel story.</p>
+ <button onclick="openArticle(${a.id})">Explore</button></div></div>`).join("");
+}
+
+function renderBlogs(){
+ let q=document.getElementById("searchBlog").value.toLowerCase();
+ let cat=document.getElementById("categoryFilter").value;
+ let reg=document.getElementById("regionFilter").value;
+ let filtered=articles.filter(a=>(a.title+" "+a.destination+" "+a.story).toLowerCase().includes(q)&&(!cat||a.category===cat)&&(!reg||a.region===reg));
+ document.getElementById("blogGrid").innerHTML=filtered.length?filtered.map(cardHTML).join():"<p>No articles found.</p>";
+}
+
+function renderDestinations(){
+ document.getElementById("destinationGrid").innerHTML=articles.map(cardHTML).join("");
+}
+
+function openArticle(id){
+ currentArticle=articles.find(a=>a.id===id);
+ if(!currentArticle)return;
+ let a=currentArticle;
+ let gallery=(a.gallery||[]).filter(Boolean);
+ document.getElementById("articleDetails").innerHTML=`
+ <span class="tag">${safe(a.category)}</span><span class="tag">${safe(a.region)}</span>
+ <h1>${safe(a.title)}</h1><h3>${safe(a.destination)}</h3>
+ <img class="article-image" src="${safe(a.image)}" alt="${safe(a.title)}">
+ <h3>Travel Story</h3><p>${safe(a.story).replace(/\n/g,"<br>")}</p>
+ <h3>Useful Travel Tips</h3><p>${safe(a.tips||"Plan ahead and enjoy your journey.")}</p>
+ <h3>Photo Gallery</h3>
+ <div class="gallery">${gallery.map((g,i)=>`<img src="${safe(g)}" onclick="openLightbox(${i})" alt="Travel photograph">`).join("")}</div>
+ <div class="actions">
+ <button onclick="toggleFavourite(${a.id})">${isFavourite(a.id)?"♥ Saved":"♡ Save Favourite"}</button>
+ <button class="secondary" onclick="shareArticle(${a.id})">Share Article</button>
+ <button class="secondary" onclick="window.print()">Print Article</button>
+ </div>
+ <hr style="margin:22px 0">
+ <h3>Reader Comments</h3>
+ <div id="commentList"></div>
+ <form onsubmit="addComment(event,${a.id})" style="margin-top:15px">
+ <textarea id="commentText" rows="3" placeholder="Write your comment..." required></textarea>
+ <button type="submit">Post Comment</button>
+ </form>`;
+ renderComments(a.id);
+ showPage("article");
+}
+
+function isFavourite(id){
+ return currentUser&&(favourites[currentUser.email]||[]).includes(id);
+}
+
+function toggleFavourite(id){
+ if(!currentUser){alert("Please login to save favourite articles.");showPage("login");return}
+ favourites[currentUser.email]=favourites[currentUser.email]||[];
+ if(favourites[currentUser.email].includes(id)){
+  favourites[currentUser.email]=favourites[currentUser.email].filter(x=>x!==id);
+ }else favourites[currentUser.email].push(id);
+ saveAll();
+ openArticle(id);
+}
+
+function addComment(e,id){
+ e.preventDefault();
+ if(!currentUser){alert("Please login before posting a comment.");showPage("login");return}
+ let message=document.getElementById("commentText").value.trim();
+ if(!message)return;
+ comments.push({id:Date.now(),articleId:id,name:currentUser.name,email:currentUser.email,text:message,date:new Date().toLocaleString()});
+ saveAll();renderComments(id);
+}
+
+function renderComments(id){
+ let list=comments.filter(c=>c.articleId===id);
+ document.getElementById("commentList").innerHTML=list.length?list.map(c=>`
+ <div class="comment"><b>${safe(c.name)}</b> <span class="small">${safe(c.date)}</span>
+ <p>${safe(c.text)}</p></div>`).join(""):"<p>No comments yet. Be the first to comment!</p>";
+}
+
+function shareArticle(id){
+ let a=articles.find(x=>x.id===id);
+ let url=location.href.split("#")[0];
+ let data={title:a.title,text:"Explore this travel story on WanderWorld.",url:url};
+ if(navigator.share){navigator.share(data).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(data.text+" "+url).then(()=>alert("Article link copied!")).catch(()=>alert("Sharing is not available."))}
+ else alert("Sharing is not supported in this browser.");
+}
+
+// GALLERY LIGHTBOX
+function openLightbox(i){
+ lightboxImages=(currentArticle.gallery||[]).filter(Boolean);
+ if(!lightboxImages.length)return;
+ lightboxIndex=i;
+ document.getElementById("lightboxImage").src=lightboxImages[lightboxIndex];
+ document.getElementById("lightbox").style.display="flex";
+}
+function closeLightbox(){document.getElementById("lightbox").style.display="none"}
+function changeLightbox(step){
+ if(!lightboxImages.length)return;
+ lightboxIndex=(lightboxIndex+step+lightboxImages.length)%lightboxImages.length;
+ document.getElementById("lightboxImage").src=lightboxImages[lightboxIndex];
+}
+
+// USER ACCOUNT
+function registerUser(e){
+ e.preventDefault();
+ let name=document.getElementById("regName").value.trim();
+ let email=document.getElementById("regEmail").value.trim().toLowerCase();
+ let password=document.getElementById("regPassword").value;
+ if(users.some(u=>u.email===email)){alert("This email is already registered.");return}
+ if(email===ADMIN_EMAIL){alert("This email is reserved for the administrator.");return}
+ users.push({name,email,password});
+ saveAll();
+ alert("Registration successful! Please login.");
+ e.target.reset();
+ showPage("login");
+}
+
+function userLogin(e){
+ e.preventDefault();
+ let email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ let password=document.getElementById("loginPassword").value;
+ let user=users.find(u=>u.email===email&&u.password===password);
+ if(!user){alert("Invalid email or password. Please register first.");return}
+ currentUser={name:user.name,email:user.email};
+ sessionStorage.setItem("ww_user",JSON.stringify(currentUser));
+ isAdmin=false;sessionStorage.removeItem("ww_admin");
+ alert("Welcome, "+user.name+"!");
+ showPage("profile");
+}
+
+function adminLogin(e){
+ e.preventDefault();
+ if(document.getElementById("adminEmail").value===ADMIN_EMAIL&&document.getElementById("adminPassword").value===ADMIN_PASSWORD){
+  isAdmin=true;currentUser=null;
+  sessionStorage.setItem("ww_admin","true");
+  sessionStorage.removeItem("ww_user");
+  alert("Administrator login successful.");
+  showPage("admin");
+ }else alert("Incorrect administrator credentials.");
+}
+
+function logout(){
+ currentUser=null;isAdmin=false;
+ sessionStorage.removeItem("ww_user");sessionStorage.removeItem("ww_admin");
+ alert("You have logged out.");
+ showPage("home");
+}
+
+function renderProfile(){
+ document.getElementById("profileInfo").innerHTML=`<h3>Welcome, ${safe(currentUser.name)}</h3><p>Email: ${safe(currentUser.email)}</p>`;
+ let ids=favourites[currentUser.email]||[];
+ let fav=articles.filter(a=>ids.includes(a.id));
+ document.getElementById("favouritesGrid").innerHTML=fav.length?fav.map(cardHTML).join():"<p>No favourite articles saved yet.</p>";
+ let mine=comments.filter(c=>c.email===currentUser.email);
+ document.getElementById("myComments").innerHTML=mine.length?mine.map(c=>`<div class="comment">${safe(c.text)}<p class="small">${safe(c.date)}</p></div>`).join():"<p>You have not posted any comments.</p>";
+}
+
+// ADMIN MANAGEMENT
+function renderAdmin(){
+ document.getElementById("totalArticles").textContent=articles.length;
+ document.getElementById("totalUsers").textContent=users.length;
+ document.getElementById("totalComments").textContent=comments.length;
+
+ document.getElementById("adminArticles").innerHTML=articles.map(a=>`
+ <tr><td>${safe(a.title)}</td><td>${safe(a.destination)}</td><td>${safe(a.category)}</td>
+ <td><div class="actions"><button onclick="editArticle(${a.id})">Edit</button><button class="danger" onclick="deleteArticle(${a.id})">Delete</button></div></td></tr>`).join("");
+
+ document.getElementById("adminUsers").innerHTML=users.length?users.map((u,i)=>`
+ <tr><td>${safe(u.name)}</td><td>${safe(u.email)}</td><td><button class="danger" onclick="deleteUser(${i})">Delete</button></td></tr>`).join(""):"<tr><td colspan='3'>No registered users.</td></tr>";
+
+ document.getElementById("adminComments").innerHTML=comments.length?comments.map(c=>`
+ <div class="comment"><b>${safe(c.name)}</b> — ${safe(c.date)}
+ <p>${safe(c.text)}</p>
+ <button class="danger" onclick="deleteComment(${c.id})">Delete Comment</button></div>`).join(""):"<p>No comments available.</p>";
+}
+
+function saveArticle(e){
+ e.preventDefault();
+ if(!isAdmin){alert("Admin login required.");return}
+ let id=document.getElementById("editId").value;
+ let article={
+  id:id?Number(id):Date.now(),
+  title:document.getElementById("postTitle").value.trim(),
+  destination:document.getElementById("postDestination").value.trim(),
+  region:document.getElementById("postRegion").value,
+  category:document.getElementById("postCategory").value,
+  image:document.getElementById("postImage").value.trim(),
+  story:document.getElementById("postStory").value.trim(),
+  tips:document.getElementById("postTips").value.trim(),
+  gallery:document.getElementById("postGallery").value.split(",").map(x=>x.trim()).filter(Boolean)
+ };
+ if(id){
+  articles=articles.map(a=>a.id===Number(id)?article:a);
+ }else articles.unshift(article);
+ saveAll();clearArticleForm();renderAdmin();alert("Article saved successfully.");
+}
+
+function editArticle(id){
+ let a=articles.find(x=>x.id===id);
+ if(!a)return;
+ document.getElementById("editId").value=a.id;
+ document.getElementById("postTitle").value=a.title;
+ document.getElementById("postDestination").value=a.destination;
+ document.getElementById("postRegion").value=a.region;
+ document.getElementById("postCategory").value=a.category;
+ document.getElementById("postImage").value=a.image;
+ document.getElementById("postStory").value=a.story;
+ document.getElementById("postTips").value=a.tips||"";
+ document.getElementById("postGallery").value=(a.gallery||[]).join(", ");
+ window.scrollTo(0,300);
+}
+
+function clearArticleForm(){
+ document.getElementById("editId").value="";
+ document.getElementById("postTitle").value="";
+ document.getElementById("postDestination").value="";
+ document.getElementById("postImage").value="";
+ document.getElementById("postStory").value="";
+ document.getElementById("postTips").value="";
+ document.getElementById("postGallery").value="";
+}
+
+function deleteArticle(id){
+ if(!confirm("Delete this travel article?"))return;
+ articles=articles.filter(a=>a.id!==id);
+ comments=comments.filter(c=>c.articleId!==id);
+ Object.keys(favourites).forEach(email=>favourites[email]=favourites[email].filter(x=>x!==id));
+ saveAll();renderAdmin();
+}
+
+function deleteUser(i){
+ if(!confirm("Delete this user account?"))return;
+ let email=users[i].email;
+ users.splice(i,1);
+ comments=comments.filter(c=>c.email!==email);
+ delete favourites[email];
+ saveAll();renderAdmin();
+}
+
+function deleteComment(id){
+ if(!confirm("Delete this comment?"))return;
+ comments=comments.filter(c=>c.id!==id);
+ saveAll();renderAdmin();
+}
+
+// INTERACTIVE MAP
+function initMap(){
+ if(map){map.invalidateSize();return}
+ map=L.map("map").setView([20,20],2);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:"&copy; OpenStreetMap contributors"
+ }).addTo(map);
+
+ let places=[
+  {name:"Manali",lat:32.2432,lng:77.1892,search:"Manali"},
+  {name:"Chennai",lat:13.0827,lng:80.2707,search:"Chennai"},
+  {name:"Paris",lat:48.8566,lng:2.3522,search:"Paris"},
+  {name:"Tokyo",lat:35.6762,lng:139.6503,search:"Tokyo"},
+  {name:"Bali",lat:-8.4095,lng:115.1889,search:"Bali"},
+  {name:"Rome",lat:41.9028,lng:12.4964,search:"Rome"}
+ ];
+ places.forEach(p=>{
+  let related=articles.find(a=>a.destination.toLowerCase().includes(p.search.toLowerCase())||p.search.toLowerCase().includes(a.destination.toLowerCase()));
+  let marker=L.marker([p.lat,p.lng]).addTo(map);
+  marker.bindPopup(`<b>${p.name}</b><br>${related?"Explore the travel story":"Destination information"}<br>${related?`<button onclick="openArticle(${related.id})">Read Article</button>`:"<span>Article coming soon</span>"}`);
+ });
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// INITIAL DISPLAY
+renderHome();
+renderBlogs();
+renderDestinations();
+showPage("home");
+</script>
+</body>
+</html>

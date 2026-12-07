@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wayfarer - Bus Booking</title>
+<style>
+:root {
+  --dark: #101c2c;
+  --teal: #24c6b7;
+  --gold: #f6c66b;
+  --bg: #f3f7f6;
+  --white: #ffffff;
+  --text: #243747;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  background: var(--dark);
+  color: white;
+  padding: 18px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.logo { font-size: 25px; font-weight: bold; color: var(--teal); }
+nav { display: flex; flex-wrap: wrap; gap: 5px; }
+button {
+  border: 0;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  background: var(--teal);
+  color: var(--dark);
+}
+nav button { background: transparent; color: white; }
+button:hover { opacity: .85; }
+main { max-width: 1150px; margin: auto; padding: 24px 16px; }
+.hero {
+  background: linear-gradient(120deg, #101c2c, #176b70);
+  color: white;
+  padding: 45px 28px;
+  border-radius: 20px;
+}
+.hero h1 { font-size: clamp(30px, 5vw, 48px); margin: 12px 0; }
+.hero p { color: #d7e8e8; line-height: 1.7; }
+.eyebrow { color: var(--gold); letter-spacing: 2px; font-size: 12px; }
+.panel, .card, .bus-card {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px #102b4010;
+  margin-bottom: 18px;
+}
+.searchbox { margin-top: 20px; }
+h2 { color: var(--dark); }
+form, .grid, .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 6px; }
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5e1df;
+  border-radius: 8px;
+  background: #fcfefd;
+}
+input[type="radio"] { width: auto; }
+textarea { min-height: 80px; }
+.field { min-width: 0; }
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+.destination {
+  padding: 22px;
+  min-height: 175px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #214d59, #101c2c);
+  color: white;
+}
+.destination h3 { color: var(--gold); }
+.destination p { color: #d7e8e8; }
+.bus-card { margin: 0; border: 1px solid #e5eeeb; }
+.bus-card h3 { margin-top: 0; }
+.route { font-weight: bold; margin: 15px 0; }
+.price { color: #147d74; font-size: 24px; font-weight: bold; }
+.muted { color: #70818a; font-size: 13px; line-height: 1.5; }
+.pill {
+  display: inline-block;
+  background: #e4f8f4;
+  color: #14766d;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.hidden { display: none !important; }
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(35px, 1fr));
+  gap: 9px;
+  max-width: 330px;
+  margin: 18px 0;
+}
+.seats.sleeper-grid {
+  grid-template-columns: repeat(2, minmax(70px, 1fr));
+}
+.seat { background: #e3f6eb; color: #176b46; }
+.seat.selected { background: var(--teal); }
+.seat.taken { background: #dce1e7; color: #7d8792; cursor: not-allowed; }
+.stat { background: #eaf8f5; padding: 18px; border-radius: 12px; }
+.stat strong { display: block; font-size: 25px; color: #147d74; margin-top: 8px; }
+.notice { background: #e5f7eb; padding: 12px; border-radius: 8px; }
+.warning { background: #fff4d8; padding: 12px; border-radius: 8px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 550px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5ecea; }
+th { background: #e9f6f3; }
+.checkout-summary {
+  grid-column: 1 / -1;
+  background: #f0f9f7;
+  border-radius: 10px;
+  padding: 15px;
+}
+.checkout-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dcebe7;
+}
+.discount { color: #147d54; }
+.payment-options { display: grid; gap: 8px; }
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #d5e1df;
+  border-radius: 8px;
+}
+footer { background: var(--dark); color: white; padding: 25px; text-align: center; }
+@media(max-width:600px) {
+  header { align-items: flex-start; }
+  nav { width: 100%; }
+  nav button { padding: 8px; font-size: 12px; }
+  .hero { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">↗ WAYFARER</div>
+  <nav>
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('search')">Find Buses</button>
+    <button onclick="showPage('account')">My Trips</button>
+    <button onclick="showPage('reviews')">Reviews</button>
+    <button onclick="showPage('login')">Login</button>
+    <button onclick="showPage('admin')">Admin</button>
+  </nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <div class="eyebrow">GOOD TRIPS. BETTER MEMORIES.</div>
+    <h1>Take the scenic route.<br>We handle the ride.</h1>
+    <p>Discover destinations, explore comfortable coaches and
+    choose your seats with our simple booking experience.</p>
+    <button onclick="showPage('search')">Explore buses →</button>
+  </div>
+
+  <div class="panel searchbox">
+    <h2>Where would you like to go?</h2>
+    <form onsubmit="event.preventDefault();searchBuses()">
+      <div class="field"><label>FROM</label><select id="from"></select></div>
+      <div class="field"><label>TO</label><select id="to"></select></div>
+      <div class="field"><label>TRAVEL DATE</label><input id="date" type="date" required></div>
+      <div class="field"><label>BUS CATEGORY</label>
+        <select id="category">
+          <option value="">All Categories</option>
+          <option>AC Sleeper</option>
+          <option>Non-AC Sleeper</option>
+          <option>AC Seater</option>
+          <option>Non-AC Seater</option>
+          <option>Volvo AC</option>
+        </select>
+      </div>
+      <button>Search Buses</button>
+    </form>
+  </div>
+
+  <h2>Popular Destinations</h2>
+  <div class="destinations" id="destinationList"></div>
+  <h2>Why travel with Wayfarer?</h2>
+  <div class="grid">
+    <div class="card"><h3>🎫 Easy Booking</h3><p>Book your journey in a few simple steps.</p></div>
+    <div class="card"><h3>💺 Seat Selection</h3><p>Choose available seats from a visual layout.</p></div>
+    <div class="card"><h3>📋 Trip History</h3><p>View bookings and cancel eligible tickets.</p></div>
+  </div>
+</section>
+
+<section id="search" class="hidden">
+  <div class="panel">
+    <h2>Available Buses</h2>
+    <p class="muted">Schedules and fares are illustrative sample data.</p>
+    <button onclick="showPage('home')">← Change Search</button>
+  </div>
+  <div id="busResults" class="grid"></div>
+</section>
+
+<section id="booking" class="hidden">
+  <div class="panel">
+    <h2>Select Seats</h2>
+    <div id="tripInfo"></div>
+    <p class="muted">Green = Available | Teal = Selected | Grey = Booked</p>
+    <div id="seatMap" class="seats"></div>
+    <p id="seatTypeNote" class="muted"></p>
+    <h3 id="totalPrice">Total: ₹0</h3>
+
+    <h2>Passenger Details</h2>
+    <form id="passengerForm" onsubmit="event.preventDefault();confirmBooking()">
+      <div class="field"><label>Full Name</label><input id="pName" required></div>
+      <div class="field"><label>Email</label><input id="pEmail" type="email" required></div>
+      <div class="field"><label>Phone Number</label>
+        <input id="pPhone" type="tel" pattern="[0-9]{10}" maxlength="10" required></div>
+      <div class="field">
+        <label>Payment Method</label>
+        <div class="payment-options">
+          <label class="payment-option"><input type="radio" name="payment" value="UPI" checked> UPI</label>
+          <label class="payment-option"><input type="radio" name="payment" value="Credit/Debit Card"> Credit / Debit Card</label>
+          <label class="payment-option"><input type="radio" name="payment" value="Net Banking"> Net Banking</label>
+          <label class="payment-option"><input type="radio" name="payment" value="Wallet"> Wallet</label>
+        </div>
+      </div>
+      <div class="field"><label>Coupon Code</label><input id="couponCode" placeholder="Try WAYFARER10 or BUS50"></div>
+      <div class="field"><label>&nbsp;</label><button type="button" onclick="applyCoupon()">Apply Coupon</button></div>
+      <div id="couponMessage" class="muted"></div>
+      <div class="checkout-summary">
+        <h3>Fare Summary</h3>
+        <div class="checkout-row"><span>Base fare</span><strong id="baseFare">₹0</strong></div>
+        <div class="checkout-row"><span>Discount</span><strong id="discountAmount" class="discount">−₹0</strong></div>
+        <div class="checkout-row"><span>Total payable</span><strong id="finalFare">₹0</strong></div>
+      </div>
+      <button>Proceed to Demo Payment</button>
+    </form>
+    <p class="warning">Demo checkout only: no real payment is processed. Never enter real card or bank details.</p>
+  </div>
+</section>
+
+<section id="account" class="hidden">
+  <div class="panel"><h2>My Profile</h2><div id="profile"></div></div>
+  <div class="panel"><h2>Booking History</h2><div id="myBookings"></div></div>
+</section>
+
+<section id="login" class="hidden">
+  <div class="grid">
+    <div class="panel">
+      <h2>User Login</h2>
+      <form onsubmit="event.preventDefault();loginUser()">
+        <div class="field"><label>Email</label><input id="loginEmail" type="email" required></div>
+        <div class="field"><label>Password</label><input id="loginPassword" type="password" required></div>
+        <button>Login</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Create Account</h2>
+      <form onsubmit="event.preventDefault();registerUser()">
+        <div class="field"><label>Name</label><input id="regName" required></div>
+        <div class="field"><label>Email</label><input id="regEmail" type="email" required></div>
+        <div class="field"><label>Phone</label><input id="regPhone" pattern="[0-9]{10}" maxlength="10" required></div>
+        <div class="field"><label>Password (min 6 characters)</label><input id="regPassword" type="password" minlength="6" required></div>
+        <button>Register</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" class="hidden">
+  <div class="panel">
+    <h2>Bus Comments and Reviews</h2>
+    <form onsubmit="event.preventDefault();addReview()">
+      <div class="field"><label>Select Bus</label><select id="reviewBus"></select></div>
+      <div class="field"><label>Rating</label>
+        <select id="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+      </div>
+      <div class="field"><label>Comment</label><textarea id="comment" required></textarea></div>
+      <button>Post Review</button>
+    </form>
+    <div id="reviewList"></div>
+  </div>
+</section>
+
+<section id="admin" class="hidden">
+  <div id="adminLogin" class="panel">
+    <h2>Admin Login</h2>
+    <p class="muted">Demo: admin@wayfarer.demo / RideAdmin26</p>
+    <form onsubmit="event.preventDefault();loginAdmin()">
+      <div class="field"><label>Email</label><input id="adminEmail" type="email" required></div>
+      <div class="field"><label>Password</label><input id="adminPassword" type="password" required></div>
+      <button>Login as Admin</button>
+    </form>
+  </div>
+
+  <div id="adminPanel" class="hidden">
+    <div class="panel">
+      <h2>Admin Dashboard & Reports</h2>
+      <div class="stats">
+        <div class="stat">Buses<strong id="statBuses">0</strong></div>
+        <div class="stat">Bookings<strong id="statBookings">0</strong></div>
+        <div class="stat">Revenue<strong id="statRevenue">₹0</strong></div>
+        <div class="stat">Users<strong id="statUsers">0</strong></div>
+        <div class="stat">Cancelled<strong id="statCancelled">0</strong></div>
+      </div><br>
+      <button onclick="downloadReport()">Download CSV Report</button>
+      <button onclick="adminLogout()">Admin Logout</button>
+    </div>
+
+    <div class="panel">
+      <h2>Add / Update Bus</h2>
+      <form id="busForm" onsubmit="event.preventDefault();saveBus()">
+        <div class="field"><label>Bus Name</label><input id="bName" required></div>
+        <div class="field"><label>From</label><select id="bFrom"></select></div>
+        <div class="field"><label>To</label><select id="bTo"></select></div>
+        <div class="field"><label>Departure</label><input id="bTime" type="time" required></div>
+        <div class="field"><label>Category</label>
+          <select id="bCategory">
+            <option>AC Sleeper</option><option>Non-AC Sleeper</option>
+            <option>AC Seater</option><option>Non-AC Seater</option><option>Volvo AC</option>
+          </select>
+        </div>
+        <div class="field"><label>Fare ₹</label><input id="bPrice" type="number" min="1" required></div>
+        <div class="field"><label>Seats</label><input id="bSeats" type="number" min="1" max="40" value="24" required></div>
+        <button>Add / Save Bus</button>
+      </form>
+    </div>
+    <div class="panel"><h2>Manage Buses</h2><div id="adminBuses" class="table-wrap"></div></div>
+    <div class="panel"><h2>Registered Users</h2><div id="adminUsers" class="table-wrap"></div></div>
+    <div class="panel"><h2>All Bookings</h2><div id="adminBookings" class="table-wrap"></div></div>
+    <div class="panel"><h2>Manage Comments</h2><div id="adminReviews"></div></div>
+  </div>
+</section>
+</main>
+
+<footer>WAYFARER · Travel better, arrive happier.<br><br>
+Academic project prototype — sample bus information only.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const safe = s => String(s ?? "").replace(/[&<>"']/g,
+ c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load = k => JSON.parse(localStorage.getItem("wf_"+k)||"null");
+const save = (k,v) => localStorage.setItem("wf_"+k,JSON.stringify(v));
+
+const places=["Chennai","Bengaluru","Coimbatore","Madurai","Tirupati",
+"Ooty","Kodaikanal","Puducherry","Trichy","Salem"];
+
+const defaultBuses=[
+{id:1,name:"Midnight Meridian",from:"Chennai",to:"Bengaluru",time:"22:15",category:"Volvo AC",price:899,seats:24},
+{id:2,name:"Coastal Comet",from:"Chennai",to:"Puducherry",time:"07:30",category:"AC Sleeper",price:399,seats:24},
+{id:3,name:"Western Greenline",from:"Chennai",to:"Coimbatore",time:"21:00",category:"AC Sleeper",price:799,seats:24},
+{id:4,name:"Temple Trail Express",from:"Chennai",to:"Madurai",time:"20:45",category:"AC Seater",price:749,seats:24},
+{id:5,name:"Seven Hills Rider",from:"Chennai",to:"Tirupati",time:"06:15",category:"Non-AC Seater",price:299,seats:24},
+{id:6,name:"Blue Mountain Link",from:"Coimbatore",to:"Ooty",time:"08:00",category:"Non-AC Seater",price:220,seats:20},
+{id:7,name:"Kodai Valley Connect",from:"Madurai",to:"Kodaikanal",time:"07:15",category:"AC Sleeper",price:350,seats:20},
+{id:8,name:"Garden City Return",from:"Bengaluru",to:"Chennai",time:"21:30",category:"Volvo AC",price:899,seats:24},
+{id:9,name:"Kongu Express",from:"Coimbatore",to:"Chennai",time:"20:30",category:"AC Seater",price:799,seats:24},
+{id:10,name:"Rockfort Traveller",from:"Chennai",to:"Trichy",time:"22:00",category:"Non-AC Sleeper",price:599,seats:24},
+{id:11,name:"Salem Silverline",from:"Chennai",to:"Salem",time:"21:45",category:"Non-AC Seater",price:449,seats:24},
+{id:12,name:"Southern Star",from:"Madurai",to:"Chennai",time:"20:00",category:"Volvo AC",price:749,seats:24},
+{id:13,name:"Chennai AC Comfort",from:"Chennai",to:"Bengaluru",time:"21:00",category:"AC Seater",price:699,seats:30},
+{id:14,name:"Bengaluru Sleeper Plus",from:"Chennai",to:"Bengaluru",time:"22:30",category:"Non-AC Sleeper",price:599,seats:24},
+{id:15,name:"Pondy Night Rider",from:"Puducherry",to:"Chennai",time:"20:00",category:"Non-AC Sleeper",price:349,seats:20},
+{id:16,name:"Madurai Premium Sleeper",from:"Chennai",to:"Madurai",time:"21:30",category:"AC Sleeper",price:899,seats:24},
+{id:17,name:"Tirupati AC Express",from:"Chennai",to:"Tirupati",time:"07:00",category:"Volvo AC",price:499,seats:24},
+{id:18,name:"Ooty Hill Coach",from:"Coimbatore",to:"Ooty",time:"09:00",category:"AC Seater",price:320,seats:20},
+{id:19,name:"Kodai Non-AC Sleeper",from:"Madurai",to:"Kodaikanal",time:"06:45",category:"Non-AC Sleeper",price:280,seats:20},
+{id:20,name:"Trichy AC Voyager",from:"Chennai",to:"Trichy",time:"21:00",category:"Volvo AC",price:699,seats:24},
+{id:21,name:"Salem Sleeper Line",from:"Chennai",to:"Salem",time:"22:15",category:"AC Sleeper",price:599,seats:24},
+{id:22,name:"Coimbatore Night Coach",from:"Chennai",to:"Coimbatore",time:"22:00",category:"Non-AC Sleeper",price:599,seats:24},
+{id:23,name:"Chennai to Madurai Volvo",from:"Chennai",to:"Madurai",time:"19:45",category:"Volvo AC",price:999,seats:24},
+{id:24,name:"Bengaluru AC Sleeper",from:"Bengaluru",to:"Chennai",time:"22:00",category:"AC Sleeper",price:899,seats:24},
+{id:25,name:"Coimbatore Seater",from:"Coimbatore",to:"Chennai",time:"07:00",category:"Non-AC Seater",price:499,seats:30},
+{id:26,name:"Tirupati Sleeper Link",from:"Tirupati",to:"Chennai",time:"21:00",category:"AC Sleeper",price:399,seats:20},
+{id:27,name:"Ooty Return Coach",from:"Ooty",to:"Coimbatore",time:"16:00",category:"Non-AC Seater",price:220,seats:20},
+{id:28,name:"Kodaikanal Return",from:"Kodaikanal",to:"Madurai",time:"15:00",category:"AC Seater",price:350,seats:20},
+{id:29,name:"Puducherry Volvo",from:"Chennai",to:"Puducherry",time:"08:30",category:"Volvo AC",price:549,seats:24},
+{id:30,name:"Trichy Seater Express",from:"Trichy",to:"Chennai",time:"06:30",category:"AC Seater",price:599,seats:30},
+{id:31,name:"Salem Return Coach",from:"Salem",to:"Chennai",time:"20:30",category:"Non-AC Seater",price:449,seats:30},
+{id:32,name:"Madurai to Trichy Connect",from:"Madurai",to:"Trichy",time:"07:30",category:"AC Seater",price:299,seats:24}
+];
+
+let buses=load("buses")||[];
+const savedBusIds=new Set(buses.map(b=>b.id));
+defaultBuses.forEach(b=>{if(!savedBusIds.has(b.id))buses.push(b)});
+buses=buses.map(b=>{
+ if(b.category==="Luxury Coach")return {...b,category:"AC Seater"};
+ if(!["AC Sleeper","Non-AC Sleeper","AC Seater","Non-AC Seater","Volvo AC"].includes(b.category))
+ return {...b,category:"AC Seater"};
+ return b;
+});
+
+let users=load("users")||[];
+let bookings=load("bookings")||[];
+let reviews=load("reviews")||[];
+let currentUser=null,admin=false,activeBus=null,selected=[],travelDate="",editId=null;
+let appliedCoupon="",couponDiscount=0;
+
+function baseFare(){
+ return selected.length&&activeBus?selected.length*activeBus.price:0;
+}
+function updateFareSummary(){
+ const base=baseFare();
+ couponDiscount=appliedCoupon==="WAYFARER10"?Math.round(base*0.10):
+ appliedCoupon==="BUS50"?Math.min(50,base):0;
+ $("baseFare").textContent="₹"+base;
+ $("discountAmount").textContent="−₹"+couponDiscount;
+ $("finalFare").textContent="₹"+Math.max(0,base-couponDiscount);
+}
+function applyCoupon(){
+ const value=$("couponCode").value.trim().toUpperCase();
+ if(!selected.length){alert("Select at least one seat before applying a coupon.");return}
+ if(value==="WAYFARER10"||value==="BUS50"){
+  appliedCoupon=value;
+  $("couponMessage").textContent=value==="WAYFARER10"?
+  "Coupon applied: 10% off your base fare.":"Coupon applied: ₹50 off your booking.";
+  $("couponMessage").className="notice";
+ }else{
+  appliedCoupon="";couponDiscount=0;
+  $("couponMessage").textContent="Invalid coupon. Try WAYFARER10 or BUS50.";
+  $("couponMessage").className="warning";
+ }
+ updateFareSummary();
+}
+
+function persist(){
+ save("buses",buses);save("users",users);
+ save("bookings",bookings);save("reviews",reviews);
+}
+function localToday(){
+ const d=new Date();
+ d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+ return d.toISOString().slice(0,10);
+}
+$("date").min=localToday();
+$("date").value=localToday();
+
+function fillPlaces(id){
+ $(id).innerHTML=places.map(p=>`<option>${p}</option>`).join("");
+}
+["from","to","bFrom","bTo"].forEach(fillPlaces);
+$("from").value="Chennai";
+$("to").value="Bengaluru";
+$("bFrom").value="Chennai";
+$("bTo").value="Bengaluru";
+
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ if(id==="account")renderAccount();
+ if(id==="reviews")renderReviews();
+ if(id==="admin")renderAdmin();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+const destinations=[
+ ["Bengaluru","🌆","City lights and weekend energy","Chennai"],
+ ["Coimbatore","🌿","Gateway to the Western Ghats","Chennai"],
+ ["Madurai","🛕","Heritage and temple streets","Chennai"],
+ ["Tirupati","⛰️","A spiritual hill-country escape","Chennai"],
+ ["Ooty","🌲","Tea gardens and cool mountain air","Coimbatore"],
+ ["Kodaikanal","🌫️","Lakes and forest viewpoints","Madurai"],
+ ["Puducherry","🌊","Coastal cafes and colourful streets","Chennai"],
+ ["Trichy","🏛️","History and river-side sights","Chennai"],
+ ["Salem","🌄","Hills, nature and city escapes","Chennai"]
+];
+
+function renderDestinations(){
+ $("destinationList").innerHTML=destinations.map(d=>`
+ <div class="destination">
+ <div style="font-size:30px">${d[1]}</div><h3>${d[0]}</h3>
+ <p>${d[2]}</p>
+ <button onclick="quickSearch('${d[3]}','${d[0]}')">Explore Route →</button>
+ </div>`).join("");
+}
+function quickSearch(from,to){
+ $("from").value=from;
+ $("to").value=to;
+ $("date").value=localToday();
+ $("category").value="";
+ searchBuses();
+}
+function available(id,date){
+ const bus=buses.find(b=>b.id===id);
+ const used=bookings.filter(b=>b.busId===id&&b.date===date&&b.status==="Confirmed")
+ .reduce((sum,b)=>sum+b.seats.length,0);
+ return Math.max(0,(bus?.seats||0)-used);
+}
+function takenSeats(id,date){
+ return bookings.filter(b=>b.busId===id&&b.date===date&&b.status==="Confirmed")
+ .flatMap(b=>b.seats);
+}
+function searchBuses(){
+ const from=$("from").value,to=$("to").value,date=$("date").value;
+ const cat=$("category").value;
+ if(from===to){alert("Choose different departure and destination cities.");return}
+ if(!date||date<localToday()){alert("Choose today or a future date.");return}
+ travelDate=date;
+ showPage("search");
+ const found=buses.filter(b=>b.from===from&&b.to===to&&(!cat||b.category===cat));
+ $("busResults").innerHTML=found.length?found.map(b=>`
+ <div class="bus-card">
+ <span class="pill">${safe(b.category)}</span><h3>${safe(b.name)}</h3>
+ <div class="route">${safe(b.from)} → ${safe(b.to)}</div>
+ <p class="muted">Departure: ${safe(b.time)}</p>
+ <p class="muted">${available(b.id,date)} of ${b.seats} sample seats available</p>
+ <div class="price">₹${b.price}</div>
+ <button onclick="beginBooking(${b.id})"
+ ${available(b.id,date)===0?"disabled":""}>Select Seats</button>
+ </div>`).join(""):"<div class='panel'>No sample bus matches this route. Try another destination or ask the admin to add a bus.</div>";
+}
+function beginBooking(id){
+ if(!currentUser){
+  alert("Please register or log in first.");
+  showPage("login");
+  return;
+ }
+ activeBus=buses.find(b=>b.id===id);
+ selected=[];
+ appliedCoupon="";
+ couponDiscount=0;
+ $("couponCode").value="";
+ $("couponMessage").textContent="";
+ $("tripInfo").innerHTML=`<h3>${safe(activeBus.name)}</h3>
+ <p>${safe(activeBus.from)} → ${safe(activeBus.to)} · ${safe(travelDate)}</p>
+ <p class="muted">${safe(activeBus.category)} · Departure ${safe(activeBus.time)}</p>
+ <p>Fare per seat: ₹${activeBus.price}</p>`;
+ drawSeats();
+ showPage("booking");
+}
+
+function drawSeats(){
+ const taken=takenSeats(activeBus.id,travelDate);
+ $("seatMap").innerHTML=Array.from({length:activeBus.seats},(_,i)=>{
+ const n=i+1;
+ return `<button type="button" class="seat ${taken.includes(n)?"taken":selected.includes(n)?"selected":""}"
+ ${taken.includes(n)?"disabled":""} onclick="toggleSeat(${n})">${n}</button>`;
+ }).join("");
+ $("totalPrice").textContent=`${selected.length} seat(s) selected · Total ₹${selected.length*activeBus.price}`;
+ updateFareSummary();
+}
+function toggleSeat(n){
+ selected=selected.includes(n)?selected.filter(x=>x!==n):[...selected,n];
+ drawSeats();
+}
+
+function registerUser(){
+ const email=$("regEmail").value.trim().toLowerCase();
+ if(users.some(u=>u.email===email)){
+  alert("Email already registered.");
+  return;
+ }
+ currentUser={
+  id:Date.now(),
+  name:$("regName").value.trim(),
+  email,
+  phone:$("regPhone").value,
+  password:$("regPassword").value
+ };
+ users.push(currentUser);
+ persist();
+ alert("Registration successful!");
+ showPage("account");
+}
+function loginUser(){
+ const email=$("loginEmail").value.trim().toLowerCase();
+ const u=users.find(x=>x.email===email&&x.password===$("loginPassword").value);
+ if(!u){alert("Invalid email or password.");return}
+ currentUser=u;
+ alert("Login successful.");
+ showPage("account");
+}
+function logout(){
+ currentUser=null;
+ showPage("home");
+}
+
+function confirmBooking(){
+ if(!currentUser||!activeBus||selected.length===0){
+  alert("Select at least one seat.");
+  return;
+ }
+ if(!$("passengerForm").reportValidity())return;
+ const taken=takenSeats(activeBus.id,travelDate);
+ if(selected.some(n=>taken.includes(n))){
+  alert("A selected seat has been booked. Select again.");
+  drawSeats();
+  return;
+ }
+ const payment=document.querySelector('input[name="payment"]:checked').value;
+ const base=baseFare();
+ const discount=appliedCoupon==="WAYFARER10"?Math.round(base*0.10):
+ appliedCoupon==="BUS50"?Math.min(50,base):0;
+
+ bookings.push({
+  id:"WF"+Date.now(),
+  userId:currentUser.id,
+  email:currentUser.email,
+  busId:activeBus.id,
+  busName:activeBus.name,
+  from:activeBus.from,
+  to:activeBus.to,
+  date:travelDate,
+  time:activeBus.time,
+  seats:[...selected],
+  baseAmount:base,
+  discount:discount,
+  coupon:appliedCoupon,
+  amount:base-discount,
+  passenger:$("pName").value.trim(),
+  phone:$("pPhone").value,
+  payment:payment,
+  status:"Confirmed"
+ });
+ persist();
+ alert("Demo booking confirmed! Reference: "+bookings[bookings.length-1].id);
+ selected=[];
+ showPage("account");
+}
+
+function renderAccount(){
+ if(!currentUser){
+  $("profile").innerHTML='Please log in to view your profile.<br><br><button onclick="showPage(\'login\')">Login / Register</button>';
+  $("myBookings").innerHTML="";
+  return;
+ }
+ $("profile").innerHTML=`<h3>Welcome, ${safe(currentUser.name)}</h3>
+ <p>${safe(currentUser.email)} · ${safe(currentUser.phone)}</p>
+ <button onclick="logout()">Logout</button>`;
+ const mine=bookings.filter(b=>b.userId===currentUser.id);
+ $("myBookings").innerHTML=mine.length?`<div class="table-wrap"><table>
+ <tr><th>Reference</th><th>Route</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+ ${mine.map(b=>`<tr><td>${safe(b.id)}</td>
+ <td>${safe(b.from)} → ${safe(b.to)}</td>
+ <td>${safe(b.date)}</td>
+ <td>${safe(b.seats.join(", "))}</td>
+ <td>₹${b.amount}</td><td>${safe(b.status)}</td>
+ <td>${b.status==="Confirmed"&&b.date>=localToday()?`<button onclick="cancelBooking('${safe(b.id)}')">Cancel</button>`:"—"}</td></tr>`).join("")}
+ </table></div>`:"No bookings yet.";
+}
+function cancelBooking(id){
+ const b=bookings.find(x=>x.id===id&&x.userId===currentUser?.id);
+ if(!b||b.status!=="Confirmed")return;
+ if(confirm("Cancel this demo booking?")){
+  b.status="Cancelled";
+  persist();
+  renderAccount();
+ }
+}
+
+function renderReviews(){
+ $("reviewBus").innerHTML=buses.map(b=>`<option value="${b.id}">${safe(b.name)}</option>`).join("");
+ $("reviewList").innerHTML=reviews.slice().reverse().map(r=>`
+ <div class="card"><b>${safe(r.user)}</b> · ${safe(r.rating)}/5
+ <p>${safe(r.busName)}</p><p>${safe(r.text)}</p></div>`).join("")||"<p>No reviews yet.</p>";
+}
+function addReview(){
+ if(!currentUser){
+  alert("Log in to post a review.");
+  showPage("login");
+  return;
+ }
+ const bus=buses.find(b=>b.id===Number($("reviewBus").value));
+ if(!bus)return;
+ reviews.push({
+  id:Date.now(),user:currentUser.name,busName:bus.name,
+  rating:$("rating").value,text:$("comment").value.trim()
+ });
+ persist();
+ $("comment").value="";
+ renderReviews();
+}
+
+function loginAdmin(){
+ if($("adminEmail").value.trim().toLowerCase()==="admin@wayfarer.demo"&&
+ $("adminPassword").value==="RideAdmin26"){
+  admin=true;
+  renderAdmin();
+ } else alert("Invalid admin credentials.");
+}
+function adminLogout(){
+ admin=false;
+ renderAdmin();
+}
+function renderAdmin(){
+ $("adminLogin").classList.toggle("hidden",admin);
+ $("adminPanel").classList.toggle("hidden",!admin);
+ if(!admin)return;
+
+ $("statBuses").textContent=buses.length;
+ $("statBookings").textContent=bookings.filter(b=>b.status==="Confirmed").length;
+ $("statRevenue").textContent="₹"+bookings.filter(b=>b.status==="Confirmed").reduce((s,b)=>s+b.amount,0);
+ $("statUsers").textContent=users.length;
+ $("statCancelled").textContent=bookings.filter(b=>b.status==="Cancelled").length;
+
+ $("adminBuses").innerHTML=`<table><tr><th>Bus</th><th>Route</th><th>Category</th><th>Fare</th><th>Seats</th><th>Action</th></tr>
+ ${buses.map(b=>`<tr>
+ <td>${safe(b.name)}</td><td>${safe(b.from)} → ${safe(b.to)}</td>
+ <td>${safe(b.category)}</td><td>₹${b.price}</td><td>${b.seats}</td>
+ <td><button onclick="editBus(${b.id})">Edit</button>
+ <button onclick="deleteBus(${b.id})">Delete</button></td></tr>`).join("")}</table>`;
+
+ $("adminUsers").innerHTML=users.length?`<table><tr><th>Name</th><th>Email</th><th>Phone</th></tr>
+ ${users.map(u=>`<tr><td>${safe(u.name)}</td><td>${safe(u.email)}</td><td>${safe(u.phone)}</td></tr>`).join("")}</table>`:"No users.";
+
+ $("adminBookings").innerHTML=bookings.length?`<table><tr><th>Reference</th><th>Passenger</th><th>Route</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th></tr>
+ ${bookings.map(b=>`<tr>
+ <td>${safe(b.id)}</td><td>${safe(b.passenger)}</td>
+ <td>${safe(b.from)} → ${safe(b.to)}</td><td>${safe(b.date)}</td>
+ <td>${safe(b.seats.join(", "))}</td><td>₹${b.amount}</td><td>${safe(b.status)}</td>
+ </tr>`).join("")}</table>`:"No bookings.";
+
+ $("adminReviews").innerHTML=reviews.map(r=>`<div class="card">
+ ${safe(r.user)} · ${safe(r.rating)}/5 — ${safe(r.text)}
+ <button onclick="deleteReview(${r.id})">Delete</button></div>`).join("")||"No comments.";
+}
+
+function saveBus(){
+ if(!admin)return;
+ const d={
+  name:$("bName").value.trim(),
+  from:$("bFrom").value,
+  to:$("bTo").value,
+  time:$("bTime").value,
+  category:$("bCategory").value,
+  price:Number($("bPrice").value),
+  seats:Number($("bSeats").value)
+ };
+ if(d.from===d.to||d.price<=0||d.seats<1||d.seats>40){
+  alert("Check route, fare and seats.");
+  return;
+ }
+ if(editId!==null){
+  const b=buses.find(x=>x.id===editId);
+  if(bookings.some(x=>x.busId===editId&&x.status==="Confirmed")&&d.seats<b.seats){
+   alert("Cannot reduce seats while confirmed bookings exist.");
+   return;
+  }
+  Object.assign(b,d);
+ }else{
+  buses.push({id:Date.now(),...d});
+ }
+ editId=null;
+ persist();
+ $("busForm").reset();
+ $("bSeats").value=24;
+ renderAdmin();
+ alert("Bus information saved.");
+}
+function editBus(id){
+ const b=buses.find(x=>x.id===id);
+ if(!b)return;
+ editId=id;
+ $("bName").value=b.name;
+ $("bFrom").value=b.from;
+ $("bTo").value=b.to;
+ $("bTime").value=b.time;
+ $("bCategory").value=b.category;
+ $("bPrice").value=b.price;
+ $("bSeats").value=b.seats;
+ $("busForm").scrollIntoView({behavior:"smooth"});
+}
+function deleteBus(id){
+ if(!admin)return;
+ if(bookings.some(b=>b.busId===id&&b.status==="Confirmed")){
+  alert("Cancel confirmed bookings first.");
+  return;
+ }
+ if(confirm("Delete this bus?")){
+  buses=buses.filter(b=>b.id!==id);
+  persist();
+  renderAdmin();
+ }
+}
+function deleteReview(id){
+ if(!admin)return;
+ reviews=reviews.filter(r=>r.id!==id);
+ persist();
+ renderAdmin();
+}
+function downloadReport(){
+ if(!admin)return;
+ const rows=[["Reference","Passenger","Email","Bus","From","To","Date","Seats","Amount","Status"],
+ ...bookings.map(b=>[b.id,b.passenger,b.email,b.busName,b.from,b.to,b.date,b.seats.join(" "),b.amount,b.status])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="wayfarer-report.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+renderDestinations();
+persist();
+showPage("home");
+</script>
+</body>
+</html>

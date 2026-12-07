@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComplainEase | Smart Complaint Portal</title>
+<style>
+:root{--navy:#172554;--blue:#4f46e5;--purple:#9333ea;--pink:#ec4899;--bg:#f5f3ff;--text:#20243a;--muted:#77778b;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(115deg,#312e81,#6d28d9,#c026d3);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:bold}.brand span{color:#fde68a}
+header p{margin:5px 0 0;color:#ede9fe;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;padding:11px 15px;border-radius:9px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(.92);transform:translateY(-1px)}
+button.white{background:white;color:#5b21b6}
+button.gray{background:#64748b}
+button.green{background:#059669}
+button.red{background:#dc2626}
+button.pink{background:#db2777}
+button.small{padding:7px 10px;font-size:12px}
+main{max-width:1150px;margin:28px auto;padding:0 16px;min-height:65vh}
+.hero{background:linear-gradient(120deg,#312e81,#7c3aed,#db2777);color:white;padding:55px 30px;border-radius:22px;position:relative;overflow:hidden}
+.hero h1{font-size:40px;margin:0 0 15px;max-width:650px}
+.hero p{line-height:1.7;max-width:650px;color:#f3e8ff}
+.hero .emoji{font-size:85px;position:absolute;right:8%;top:25%}
+.hero button{margin:10px 8px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:20px 0}
+.card,.panel{background:white;border-radius:15px;padding:21px;box-shadow:0 5px 20px #4338ca12;margin-bottom:17px}
+.card{border-top:4px solid #8b5cf6}
+.card h2{font-size:30px;color:#6d28d9;margin:5px 0}
+.card h3{margin-top:5px}
+.card p,.muted{color:var(--muted);line-height:1.5}
+.panel h2,.panel h3{color:#4c1d95}
+.form{max-width:570px;margin:25px auto}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd6fe;border-radius:9px;margin:7px 0 15px;font-size:14px;background:#fff}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:bold;font-size:13px;color:#4b4565}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee;vertical-align:top;font-size:13px}
+th{background:#ede9fe;color:#4c1d95}
+.tag{display:inline-block;border-radius:20px;padding:5px 9px;background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:bold}
+.tag.green{background:#d1fae5;color:#047857}
+.tag.orange{background:#ffedd5;color:#c2410c}
+.tag.red{background:#fee2e2;color:#b91c1c}
+a{color:#6d28d9;font-weight:bold}
+hr{border:0;border-top:1px solid #eee;margin:20px 0}
+.notice{padding:13px;border-radius:10px;background:#fdf2f8;color:#9d174d;margin:12px 0}
+.feature{display:flex;gap:13px;align-items:flex-start}
+.feature b{color:#6d28d9}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#777}
+.empty{padding:20px;text-align:center;color:#777}
+@media(max-width:650px){.hero h1{font-size:29px}.hero .emoji{display:none}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="brand">✦ Complain<span>Ease</span></div>
+  <p>Your Voice Matters. We Make It Heard.</p>
+ </div>
+ <nav id="nav">
+  <button class="white" onclick="home()">Home</button>
+  <button class="white" onclick="loginPage('user')">User Login</button>
+  <button class="white" onclick="loginPage('officer')">Officer Login</button>
+  <button class="white" onclick="loginPage('admin')">Admin Login</button>
+ </nav>
+</header>
+<main id="app"></main>
+<footer>ComplainEase © 2026 | A Smarter Way to Resolve Complaints</footer>
+
+<script>
+const read=(k,d=[])=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let role="",account=null;
+
+if(!localStorage.getItem("ce_admin"))save("ce_admin",{username:"admin",password:"admin123"});
+if(!localStorage.getItem("ce_users"))save("ce_users",[]);
+if(!localStorage.getItem("ce_officers"))save("ce_officers",[]);
+if(!localStorage.getItem("ce_complaints"))save("ce_complaints",[]);
+if(!localStorage.getItem("ce_feedback"))save("ce_feedback",[]);
+if(!localStorage.getItem("ce_features"))save("ce_features",{post:true,track:true,feedback:true,contact:true,officer:true});
+if(!localStorage.getItem("ce_contact"))save("ce_contact",{name:"ComplainEase Help Desk",email:"support@complainease.com",phone:"9876543210"});
+
+const users=()=>read("ce_users");
+const officers=()=>read("ce_officers");
+const cases=()=>read("ce_complaints");
+const features=()=>read("ce_features");
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const makeId=(p)=>p+Math.floor(100000+Math.random()*900000);
+function msg(s){alert(s)}
+function show(s){app.innerHTML=s}
+function getUser(){return users().find(x=>x.username===account?.username)}
+function getMyCases(){return cases().filter(x=>x.username===account.username)}
+function updateNav(){
+ document.getElementById("nav").innerHTML=`<button class="white" onclick="dashboard()">Dashboard</button><button class="white" onclick="logout()">Logout</button>`;
+}
+function logout(){role="";account=null;home()}
+
+function home(){
+ role="";account=null;
+ document.getElementById("nav").innerHTML=`
+ <button class="white" onclick="home()">Home</button>
+ <button class="white" onclick="loginPage('user')">User Login</button>
+ <button class="white" onclick="loginPage('officer')">Officer Login</button>
+ <button class="white" onclick="loginPage('admin')">Admin Login</button>`;
+ show(`
+ <section class="hero">
+  <div class="emoji">📢</div>
+  <h1>Speak Up. Get Solutions.</h1>
+  <p>Welcome to ComplainEase, a smart online complaint management portal. Register your concerns, follow every update, and help make your community better.</p>
+  <button class="white" onclick="registerPage('user')">Create User Account</button>
+  <button onclick="loginPage('user')">Track My Complaint</button>
+ </section>
+ <div class="cards">
+  <div class="card"><h3>📝 Easy Registration</h3><p>Submit complaints with descriptions, categories, documents and location details.</p></div>
+  <div class="card"><h3>📍 Live Status Tracking</h3><p>Follow your complaint from submission to final resolution.</p></div>
+  <div class="card"><h3>👨‍💼 Officer Support</h3><p>Officers can review complaints, update progress and upload work proof.</p></div>
+  <div class="card"><h3>🔒 Transparent Management</h3><p>Administrators manage accounts, officers and portal features.</p></div>
+ </div>
+ <div class="panel">
+  <h2>🔎 Search Common Issues & Solutions</h2>
+  <input id="solutionSearch" placeholder="Search road, water, electricity, garbage..." oninput="searchSolutions()">
+  <div id="solutions"></div>
+ </div>
+ <div class="panel">
+  <h2>How ComplainEase Works</h2>
+  <div class="cards">
+   <div class="card"><h3>01. Register</h3><p>Create your account securely.</p></div>
+   <div class="card"><h3>02. Submit</h3><p>Explain the issue and mark its location.</p></div>
+   <div class="card"><h3>03. Track</h3><p>Check status and officer updates.</p></div>
+   <div class="card"><h3>04. Feedback</h3><p>Share your experience after resolution.</p></div>
+  </div>
+ </div>`);
+ searchSolutions();
+}
+const solutionData=[
+ ["Road and Transport","Report potholes, damaged roads or traffic issues. Add the exact location and a photograph."],
+ ["Water Supply","Report water leakage or interruption. Include the affected street and date."],
+ ["Electricity","Report streetlight or power-related issues. Mention the nearby landmark."],
+ ["Sanitation","Report garbage accumulation or blocked drains. Add location details."],
+ ["Public Safety","Report unsafe public areas and provide clear information about the issue."]
+];
+function searchSolutions(){
+ let el=document.getElementById("solutions");if(!el)return;
+ let q=(document.getElementById("solutionSearch")?.value||"").toLowerCase();
+ let found=solutionData.filter(x=>x.join(" ").toLowerCase().includes(q));
+ el.innerHTML=found.length?found.map(x=>`<div class="notice"><b>${esc(x[0])}</b><br>${esc(x[1])}</div>`).join(""):"<p class='muted'>No matching solutions found.</p>";
+}
+
+function loginPage(type){
+ show(`<div class="panel form">
+ <h2>${type[0].toUpperCase()+type.slice(1)} Login</h2>
+ <p class="muted">Enter your account details to continue.</p>
+ <form onsubmit="login(event,'${type}')">
+ <label>Username or Email</label><input id="loginName" required>
+ <label>Password</label><input id="loginPass" type="password" required>
+ <button type="submit">Login →</button>
+ <button type="button" class="gray" onclick="home()">Back</button>
+ </form>
+ ${type==="user"?`<p>Don't have an account? <a href="#" onclick="registerPage('user')">Register here</a></p>`:""}
+ ${type==="officer"?`<p>New officer? <a href="#" onclick="registerPage('officer')">Apply for registration</a></p>`:""}
+ ${type==="admin"?`<p class="muted">Demo Admin: admin / admin123</p>`:""}
+ </div>`);
+}
+function registerPage(type){
+ show(`<div class="panel form">
+ <h2>${type==="user"?"Create User Account":"Officer Registration"}</h2>
+ <form onsubmit="register(event,'${type}')">
+ <label>Full Name</label><input id="regName" required>
+ <label>Email Address</label><input id="regEmail" type="email" required>
+ <label>Phone Number</label><input id="regPhone" required>
+ <label>Username</label><input id="regUsername" required>
+ <label>Password</label><input id="regPassword" type="password" minlength="4" required>
+ <button type="submit">Submit Registration</button>
+ <button type="button" class="gray" onclick="home()">Back</button>
+ </form>
+ ${type==="officer"?`<div class="notice">Officer registrations must be approved by the Admin before login.</div>`:""}
+ </div>`);
+}
+function register(e,type){
+ e.preventDefault();
+ let key=type==="user"?"ce_users":"ce_officers",list=read(key);
+ let uname=document.getElementById("regUsername").value.trim();
+ let email=document.getElementById("regEmail").value.trim();
+ if(list.some(x=>x.username.toLowerCase()===uname.toLowerCase()||x.email.toLowerCase()===email.toLowerCase())){
+  msg("Username or email already exists.");return;
+ }
+ let obj={id:makeId(type==="user"?"USR":"OFF"),name:document.getElementById("regName").value.trim(),email,phone:document.getElementById("regPhone").value.trim(),username:uname,password:document.getElementById("regPassword").value};
+ if(type==="officer")obj.approved=false;
+ list.push(obj);save(key,list);
+ msg(type==="user"?"Registration successful! Please log in.":"Registration submitted. Wait for Admin approval.");
+ loginPage(type);
+}
+function login(e,type){
+ e.preventDefault();
+ let n=document.getElementById("loginName").value.trim(),p=document.getElementById("loginPass").value;
+ if(type==="admin"){
+  let a=read("ce_admin");
+  if(a.username===n&&a.password===p){role="admin";account=a;adminDashboard()}
+  else msg("Incorrect Admin username or password.");
+ }
+ if(type==="user"){
+  let a=users().find(x=>(x.username.toLowerCase()===n.toLowerCase()||x.email.toLowerCase()===n.toLowerCase())&&x.password===p);
+  if(a){role="user";account=a;userDashboard()}else msg("Invalid user login.");
+ }
+ if(type==="officer"){
+  let a=officers().find(x=>(x.username.toLowerCase()===n.toLowerCase()||x.id.toLowerCase()===n.toLowerCase())&&x.password===p);
+  if(!a)msg("Invalid officer login.");
+  else if(!a.approved)msg("Your officer account is waiting for Admin approval.");
+  else{role="officer";account=a;officerDashboard()}
+ }
+}
+function dashboard(){if(role==="user")userDashboard();if(role==="officer")officerDashboard();if(role==="admin")adminDashboard()}
+
+function userDashboard(){
+ updateNav();
+ let mine=getMyCases(),f=features();
+ show(`<div class="panel"><h2>Welcome back, ${esc(account.name)} 👋</h2><p class="muted">Your personal complaint dashboard.</p></div>
+ <div class="cards">
+  <div class="card"><h2>${mine.length}</h2><p>Total Complaints</p></div>
+  <div class="card"><h2>${mine.filter(c=>c.status==="Resolved").length}</h2><p>Resolved</p></div>
+  <div class="card"><h2>${mine.filter(c=>c.status!=="Resolved"&&c.status!=="Rejected").length}</h2><p>In Progress / Pending</p></div>
+ </div>
+ <div class="panel"><h3>Quick Actions</h3><div class="actions">
+ ${f.post?`<button onclick="postPage()">＋ Post Complaint</button>`:""}
+ ${f.track?`<button class="pink" onclick="myComplaints()">📋 My Complaints</button>`:""}
+ ${f.feedback?`<button class="green" onclick="feedbackPage()">⭐ Feedback</button>`:""}
+ ${f.contact?`<button class="gray" onclick="contactPage()">☎ Admin Contact</button>`:""}
+ <button class="gray" onclick="notificationsPage()">🔔 Notifications</button>
+ </div></div>
+ <div class="panel"><h3>Recent Complaints</h3>${table(mine.slice().reverse().slice(0,5),"user")}</div>`);
+}
+function postPage(){
+ if(!features().post){msg("This feature is currently disabled by Admin.");return}
+ show(`<div class="panel form"><h2>📝 Register a Complaint</h2>
+ <p class="muted">Provide accurate information to help the officer resolve your issue.</p>
+ <form onsubmit="submitComplaint(event)">
+ <label>Complaint Category</label>
+ <select id="cat" required><option value="">Choose category</option>
+ ${solutionData.map(x=>`<option>${esc(x[0])}</option>`).join("")}<option>Other</option></select>
+ <label>Complaint Title</label><input id="title" required placeholder="Brief title of your problem">
+ <label>Description</label><textarea id="desc" required placeholder="Explain the problem in detail"></textarea>
+ <label>Location / Address</label><input id="loc" required placeholder="Street, area, city">
+ <label>Supporting Document / Image</label><input id="doc" type="file" accept="image/*,.pdf,.doc,.docx">
+ <p class="muted">This demo records the selected file name.</p>
+ <button type="submit">Submit Complaint</button>
+ <button type="button" class="gray" onclick="userDashboard()">Cancel</button>
+ </form></div>`);
+}
+function submitComplaint(e){
+ e.preventDefault();
+ let file=document.getElementById("doc").files[0];
+ let c={id:makeId("CMP"),username:account.username,name:account.name,category:document.getElementById("cat").value,title:document.getElementById("title").value,description:document.getElementById("desc").value,location:document.getElementById("loc").value,document:file?file.name:"No attachment",status:"Submitted",proof:"",proofText:"",date:new Date().toLocaleString(),updates:["Complaint submitted on "+new Date().toLocaleString()],feedback:""};
+ let list=cases();list.push(c);save("ce_complaints",list);
+ msg("Complaint submitted successfully! Your ID: "+c.id);userDashboard();
+}
+function statusTag(s){
+ let cl=s==="Resolved"?"green":s==="Rejected"?"red":s==="In Progress"?"orange":"";
+ return `<span class="tag ${cl}">${esc(s)}</span>`;
+}
+function table(list,mode){
+ if(!list.length)return `<div class="empty">No complaints available yet.</div>`;
+ return `<div class="tablewrap"><table><tr><th>Complaint ID</th><th>Complaint</th>${mode!=="user"?"<th>Submitted By</th>":""}<th>Location</th><th>Status</th><th>Action</th></tr>
+ ${list.map(c=>`<tr>
+ <td><b>${esc(c.id)}</b><br><small>${esc(c.date)}</small></td>
+ <td><b>${esc(c.title)}</b><br>${esc(c.category)}</td>
+ ${mode!=="user"?`<td>${esc(c.name)}<br>${esc(c.username)}</td>`:""}
+ <td>${esc(c.location)}<br><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location)}">📍 Google Map</a></td>
+ <td>${statusTag(c.status)}</td>
+ <td><button class="small" onclick="viewCase('${c.id}')">View</button> ${mode==="officer"?`<button class="small green" onclick="updateCasePage('${c.id}')">Update</button>`:""}</td>
+ </tr>`).join("")}</table></div>`;
+}
+function myComplaints(){
+ if(!features().track){msg("Tracking is currently disabled.");return}
+ show(`<div class="panel"><h2>📋 My Complaint History</h2><p class="muted">Track every complaint you have submitted.</p>${table(getMyCases().slice().reverse(),"user")}<button class="gray" onclick="userDashboard()">Back</button></div>`);
+}
+function viewCase(cid){
+ let c=cases().find(x=>x.id===cid);
+ if(!c)return;
+ if(role==="user"&&c.username!==account.username){msg("Access denied.");return}
+ show(`<div class="panel"><h2>Complaint Details</h2>
+ <div class="cards"><div class="card"><p>Complaint ID</p><h3>${esc(c.id)}</h3></div><div class="card"><p>Current Status</p><h3>${statusTag(c.status)}</h3></div></div>
+ <p><b>Title:</b> ${esc(c.title)}</p><p><b>Category:</b> ${esc(c.category)}</p>
+ <p><b>Description:</b> ${esc(c.description)}</p><p><b>Location:</b> ${esc(c.location)}</p>
+ <p><b>Attachment:</b> ${esc(c.document)}</p>
+ <p><b>Proof of Work:</b> ${esc(c.proof||"Not uploaded")}</p>
+ <p><b>Officer Note:</b> ${esc(c.proofText||"No update")}</p>
+ <p><b>Progress History:</b></p><div class="notice">${(c.updates||[]).map(x=>esc(x)).join("<br>")}</div>
+ <p><b>Feedback:</b> ${esc(c.feedback||"Not submitted")}</p>
+ <a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location)}">📍 Open Location in Google Maps</a><hr>
+ <button class="gray" onclick="dashboard()">Back to Dashboard</button></div>`);
+}
+function feedbackPage(){
+ if(!features().feedback){msg("Feedback feature is disabled.");return}
+ let resolved=getMyCases().filter(c=>c.status==="Resolved");
+ show(`<div class="panel form"><h2>⭐ Share Your Feedback</h2>
+ ${resolved.length?`<form onsubmit="submitFeedback(event)">
+ <label>Select Resolved Complaint</label><select id="fbid">${resolved.map(c=>`<option value="${c.id}">${esc(c.id)} - ${esc(c.title)}</option>`).join("")}</select>
+ <label>Rating</label><select id="rating"><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select>
+ <label>Your Feedback</label><textarea id="fbtext" required></textarea>
+ <button>Submit Feedback</button></form>`:"<p class='muted'>Feedback is available after a complaint is marked Resolved.</p>"}
+ <button class="gray" onclick="userDashboard()">Back</button></div>`);
+}
+function submitFeedback(e){
+ e.preventDefault();let list=cases(),c=list.find(x=>x.id===document.getElementById("fbid").value&&x.username===account.username);
+ if(!c)return;
+ c.feedback=document.getElementById("rating").value+": "+document.getElementById("fbtext").value;
+ save("ce_complaints",list);
+ let f=read("ce_feedback");f.push({complaint:c.id,user:account.username,feedback:c.feedback,date:new Date().toLocaleString()});save("ce_feedback",f);
+ msg("Thank you for your feedback!");userDashboard();
+}
+function contactPage(){
+ let c=read("ce_contact");
+ show(`<div class="panel form"><h2>☎ Admin Contact Details</h2>
+ <div class="card"><h3>${esc(c.name)}</h3><p>✉ ${esc(c.email)}</p><p>☎ ${esc(c.phone)}</p></div>
+ <button class="gray" onclick="userDashboard()">Back</button></div>`);
+}
+function notificationsPage(){
+ let mine=getMyCases();
+ show(`<div class="panel"><h2>🔔 Complaint Notifications</h2>
+ ${mine.length?mine.slice().reverse().map(c=>`<div class="notice"><b>${esc(c.id)}</b> — ${esc(c.title)}<br>Status: ${statusTag(c.status)}<br><small>${esc((c.updates||[]).slice(-1)[0]||"No updates")}</small></div>`).join(""):"<p>No notifications yet.</p>"}
+ <button class="gray" onclick="userDashboard()">Back</button></div>`);
+}
+
+function officerDashboard(){
+ updateNav();
+ let all=cases();
+ show(`<div class="panel"><h2>👨‍💼 Officer Dashboard</h2><p>Welcome, ${esc(account.name)}. Review and resolve complaints.</p></div>
+ <div class="cards">
+ <div class="card"><h2>${all.length}</h2><p>Total Complaints</p></div>
+ <div class="card"><h2>${all.filter(c=>c.status!=="Resolved"&&c.status!=="Rejected").length}</h2><p>Open Complaints</p></div>
+ <div class="card"><h2>${all.filter(c=>c.status==="Resolved").length}</h2><p>Resolved</p></div>
+ </div>
+ <div class="panel"><h3>Complaint Management</h3>
+ <input id="offSearch" placeholder="Search complaint ID, category or location..." oninput="filterOfficerCases()">
+ <div id="offTable">${table(all.slice().reverse(),"officer")}</div></div>
+ <div class="panel"><h3>Officer Profile</h3><p><b>Name:</b> ${esc(account.name)}</p><p><b>Officer ID:</b> ${esc(account.id)}</p><p><b>Email:</b> ${esc(account.email)}</p></div>`);
+}
+function filterOfficerCases(){
+ let q=document.getElementById("offSearch").value.toLowerCase();
+ let list=cases().filter(c=>(c.id+c.category+c.location+c.title+c.username).toLowerCase().includes(q));
+ document.getElementById("offTable").innerHTML=table(list,"officer");
+}
+function updateCasePage(cid){
+ if(!features().officer){msg("Officer complaint management is disabled by Admin.");return}
+ let c=cases().find(x=>x.id===cid);if(!c)return;
+ show(`<div class="panel form"><h2>Update Complaint</h2>
+ <p><b>${esc(c.id)} - ${esc(c.title)}</b></p><p>${esc(c.description)}</p>
+ <form onsubmit="saveCaseUpdate(event,'${c.id}')">
+ <label>Complaint Status</label><select id="newStatus">
+ ${["Submitted","Under Review","In Progress","Resolved","Rejected"].map(s=>`<option ${c.status===s?"selected":""}>${s}</option>`).join("")}
+ </select>
+ <label>Work Update / Resolution Details</label><textarea id="workText" placeholder="Explain the action taken"></textarea>
+ <label>Upload Proof of Work</label><input id="workFile" type="file" accept="image/*,.pdf">
+ <button type="submit">Save Complaint Update</button>
+ <button type="button" class="gray" onclick="officerDashboard()">Back</button>
+ </form></div>`);
+}
+function saveCaseUpdate(e,cid){
+ e.preventDefault();let list=cases(),c=list.find(x=>x.id===cid);
+ c.status=document.getElementById("newStatus").value;
+ let note=document.getElementById("workText").value.trim(),file=document.getElementById("workFile").files[0];
+ if(note)c.proofText=note;
+ if(file)c.proof=file.name;
+ c.updates.push("Status changed to "+c.status+" on "+new Date().toLocaleString()+(note?" — "+note:"")+(file?" — Proof: "+file.name:""));
+ save("ce_complaints",list);msg("Complaint status and update saved.");officerDashboard();
+}
+
+function adminDashboard(){
+ updateNav();
+ let u=users(),o=officers(),c=cases(),f=features();
+ show(`<div class="panel"><h2>🛡 Admin Control Centre</h2><p class="muted">Manage the entire ComplainEase portal.</p></div>
+ <div class="cards">
+ <div class="card"><h2>${u.length}</h2><p>Registered Users</p></div>
+ <div class="card"><h2>${o.length}</h2><p>Officers</p></div>
+ <div class="card"><h2>${c.length}</h2><p>Total Complaints</p></div>
+ <div class="card"><h2>${c.filter(x=>x.status==="Resolved").length}</h2><p>Resolved Complaints</p></div>
+ </div>
+ <div class="panel"><h3>👨‍💼 Officer Account Management</h3>
+ <button onclick="createOfficerPage()">＋ Generate Officer ID & Password</button>
+ ${officerTable(o)}</div>
+ <div class="panel"><h3>👥 User Account Management</h3>${userTable(u)}</div>
+ <div class="panel"><h3>📋 All Complaints</h3>
+ <input id="adminSearch" placeholder="Search complaints..." oninput="filterAdminCases()">
+ <div id="adminTable">${table(c.slice().reverse(),"admin")}</div></div>
+ <div class="panel"><h3>⚙ Feature Visibility Controls</h3>
+ <p class="muted">Uncheck a feature to hide it from the relevant dashboard.</p>
+ ${featureControls()}</div>
+ <div class="panel"><h3>☎ Update Admin Contact Details</h3>${contactForm()}</div>
+ <div class="panel"><h3>🔑 Change Admin Password</h3>
+ <form onsubmit="changeAdminPassword(event)">
+ <label>New Password</label><input id="adminNewPassword" type="password" minlength="4" required>
+ <button>Update Password</button></form></div>`);
+}
+function officerTable(list){
+ if(!list.length)return "<p class='empty'>No officer accounts available.</p>";
+ return `<div class="tablewrap"><table><tr><th>Officer</th><th>Login Details</th><th>Approval</th><th>Actions</th></tr>
+ ${list.map(o=>`<tr><td>${esc(o.name)}<br><small>${esc(o.id)}</small></td>
+ <td>${esc(o.username)}<br>${esc(o.email)}</td>
+ <td>${o.approved?'<span class="tag green">Approved</span>':'<span class="tag orange">Pending</span>'}</td>
+ <td class="actions">${!o.approved?`<button class="small green" onclick="approveOfficer('${o.id}')">Approve</button>`:""}
+ <button class="small" onclick="resetAccountPassword('officer','${o.id}')">Change Password</button>
+ <button class="small red" onclick="deleteAccount('officer','${o.id}')">Delete</button></td></tr>`).join("")}</table></div>`;
+}
+function userTable(list){
+ if(!list.length)return "<p class='empty'>No user accounts available.</p>";
+ return `<div class="tablewrap"><table><tr><th>User</th><th>Username / Email</th><th>Actions</th></tr>
+ ${list.map(u=>`<tr><td>${esc(u.name)}<br><small>${esc(u.phone)}</small></td><td>${esc(u.username)}<br>${esc(u.email)}</td>
+ <td><button class="small" onclick="resetAccountPassword('user','${u.id}')">Change Password</button>
+ <button class="small red" onclick="deleteAccount('user','${u.id}')">Delete</button></td></tr>`).join("")}</table></div>`;
+}
+function approveOfficer(id){
+ let list=officers(),o=list.find(x=>x.id===id);if(o){o.approved=true;save("ce_officers",list);msg("Officer approved.");adminDashboard()}
+}
+function createOfficerPage(){
+ show(`<div class="panel form"><h2>Generate Officer Account</h2>
+ <p class="muted">Create an officer login ID and password.</p>
+ <form onsubmit="createOfficer(event)">
+ <label>Officer Name</label><input id="newOfficerName" required>
+ <label>Email</label><input id="newOfficerEmail" type="email" required>
+ <label>Phone</label><input id="newOfficerPhone" required>
+ <label>Officer Login ID</label><input id="newOfficerUser" required>
+ <label>Password</label><input id="newOfficerPass" required>
+ <button>Generate Account</button><button type="button" class="gray" onclick="adminDashboard()">Back</button>
+ </form></div>`);
+}
+function createOfficer(e){
+ e.preventDefault();let list=officers(),uname=document.getElementById("newOfficerUser").value.trim();
+ if(list.some(x=>x.username.toLowerCase()===uname.toLowerCase())){msg("This officer username already exists.");return}
+ list.push({id:makeId("OFF"),name:document.getElementById("newOfficerName").value,email:document.getElementById("newOfficerEmail").value,phone:document.getElementById("newOfficerPhone").value,username:uname,password:document.getElementById("newOfficerPass").value,approved:true});
+ save("ce_officers",list);msg("Officer account created successfully.");adminDashboard();
+}
+function deleteAccount(type,id){
+ if(!confirm("Are you sure you want to delete this account?"))return;
+ let key=type==="user"?"ce_users":"ce_officers";
+ save(key,read(key).filter(x=>x.id!==id));adminDashboard();
+}
+function resetAccountPassword(type,id){
+ let key=type==="user"?"ce_users":"ce_officers",list=read(key),a=list.find(x=>x.id===id);
+ let p=prompt("Enter the new password for "+a.username);
+ if(p&&p.trim().length>=4){a.password=p.trim();save(key,list);msg("Password updated.");adminDashboard()}
+ else if(p!==null)msg("Password must contain at least 4 characters.");
+}
+function filterAdminCases(){
+ let q=document.getElementById("adminSearch").value.toLowerCase();
+ let list=cases().filter(c=>(c.id+c.title+c.category+c.location+c.username+c.status).toLowerCase().includes(q));
+ document.getElementById("adminTable").innerHTML=table(list,"admin");
+}
+function featureControls(){
+ let f=features(),labels={post:"User: Post Complaint",track:"User: View / Track Complaints",feedback:"User: Feedback",contact:"User: Admin Contact",officer:"Officer: Complaint Management"};
+ return Object.keys(labels).map(k=>`<label style="display:block;margin:12px 0"><input type="checkbox" style="width:auto;margin-right:8px" ${f[k]?"checked":""} onchange="toggleFeature('${k}',this.checked)">${labels[k]}</label>`).join("");
+}
+function toggleFeature(k,v){let f=features();f[k]=v;save("ce_features",f);adminDashboard()}
+function contactForm(){
+ let c=read("ce_contact");
+ return `<form onsubmit="saveContact(event)">
+ <label>Admin / Help Desk Name</label><input id="contactName" value="${esc(c.name)}" required>
+ <label>Email Address</label><input id="contactEmail" type="email" value="${esc(c.email)}" required>
+ <label>Phone Number</label><input id="contactPhone" value="${esc(c.phone)}" required>
+ <button>Save Contact Details</button></form>`;
+}
+function saveContact(e){
+ e.preventDefault();save("ce_contact",{name:document.getElementById("contactName").value,email:document.getElementById("contactEmail").value,phone:document.getElementById("contactPhone").value});
+ msg("Admin contact details updated.");adminDashboard();
+}
+function changeAdminPassword(e){
+ e.preventDefault();let a=read("ce_admin");a.password=document.getElementById("adminNewPassword").value;save("ce_admin",a);msg("Admin password changed.");adminDashboard();
+}
+home();
+</script>
+</body>
+</html>

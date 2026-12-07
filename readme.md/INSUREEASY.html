@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InsureEasy | Insurance Management</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+body{background:#f4f8f8;color:#293b4b}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:white;padding:25px 17px;border-right:1px solid #e5eded;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar h2{color:#263f55;font-size:25px}
+.side-sub{font-size:9px;color:#92a0a8;letter-spacing:2px;margin-top:7px}
+.profile{display:flex;gap:12px;align-items:center;background:#eff7f5;padding:13px;border-radius:12px;margin:28px 0 20px}
+.avatar{background:#dcefeb;color:#367e73;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-weight:bold}
+.profile small{display:block;color:#8a999f;font-size:11px;margin-top:4px}
+nav{display:grid;gap:6px}
+nav button{border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;color:#62717e;cursor:pointer;font-size:12px}
+nav button:hover,nav button.active{background:#eaf4f2;color:#327f73;font-weight:700}
+.logout{margin-top:auto;background:#fff1ef;color:#d46c61;border:0;padding:12px;border-radius:9px;cursor:pointer}
+.main{flex:1;min-width:0;padding:30px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px}
+.eyebrow{color:#56a99b;font-size:10px;letter-spacing:2px;font-weight:bold;margin-bottom:8px}
+h1{font-size:26px;color:#263f55}
+.status{background:#e6f5ee;color:#459b84;padding:9px 12px;border-radius:20px;font-size:11px}
+.header-right{display:flex;align-items:center;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card,.panel{background:white;padding:21px;border:1px solid #e6eded;border-radius:14px;margin-bottom:17px}
+.stat-label{font-size:12px;color:#84939e}
+.stat-number{font-size:28px;font-weight:800;color:#263f55;margin-top:12px}
+.stat-icon{font-size:23px;margin-bottom:13px}
+.panel h2{font-size:17px;color:#263f55;margin-bottom:15px}
+.panel p{font-size:13px;color:#687986;line-height:1.8}
+.policy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.policy-card{background:white;border:1px solid #e6eded;padding:22px;border-radius:14px}
+.policy-icon{background:#e8f4f1;width:47px;height:47px;border-radius:12px;display:grid;place-items:center;font-size:23px;margin-bottom:15px}
+.policy-card h3{color:#263f55;margin-bottom:9px}
+.policy-card p{font-size:12px;color:#84939e;line-height:1.8;margin-top:8px}
+.price{font-size:21px;color:#398b7c;font-weight:800;margin:15px 0}
+button,.btn{cursor:pointer}
+.btn{background:#56a99b;color:white;border:0;padding:10px 15px;border-radius:8px;font-size:12px;font-weight:600}
+.btn:hover{background:#418d81}
+.secondary{background:#eaf2f1;color:#367f73}
+.danger{background:#fff0ed;color:#cb655a}
+form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.full{grid-column:1/-1}
+label{font-size:12px;color:#60717e;font-weight:600}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce6e5;border-radius:8px;outline:none;font-size:13px;background:white;color:#293b4b}
+input:focus,select:focus,textarea:focus{border-color:#56a99b}
+textarea{min-height:80px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #e6eded}
+th{background:#f3f8f7;color:#627782}
+td{color:#50616d}
+.tag{background:#e6f5ee;color:#34836c;padding:6px 10px;border-radius:20px;font-size:10px}
+.pending{background:#fff3dc;color:#b17a2c}
+.empty{text-align:center;padding:25px;color:#84939e;font-size:13px}
+.notice{background:#eaf5f2;padding:16px;border-radius:10px;color:#367c70;font-size:12px;line-height:1.8;margin-bottom:18px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+footer{text-align:center;color:#9ba8af;font-size:11px;margin-top:30px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.policy-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{flex-direction:column}.sidebar{width:100%}nav{grid-template-columns:repeat(2,1fr)}.main{padding:17px}.grid,.policy-grid{grid-template-columns:1fr}header{gap:10px}h1{font-size:20px}form{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+<h2>✦ InsureEasy</h2>
+<p class="side-sub">INSURANCE MANAGEMENT</p>
+
+<div class="profile">
+<div class="avatar">IE</div>
+<div><b id="sideName">Guest User</b><small id="sideRole">Welcome</small></div>
+</div>
+
+<nav>
+<button onclick="showPage('home')">⌂ Dashboard</button>
+<button onclick="showPage('policies')">▤ Insurance Policies</button>
+<button onclick="showPage('compare')">⇄ Compare Policies</button>
+<button onclick="showPage('customers')">♙ Customers</button>
+<button onclick="showPage('myPolicies')">▣ My Policies</button>
+<button onclick="showPage('payments')">₹ Premium Payments</button>
+<button onclick="showPage('claims')">◈ Claims</button>
+<button onclick="showPage('agents')">♧ Agent Management</button>
+<button onclick="showPage('reminders')">♧ SMS Reminders</button>
+<button onclick="showPage('login')">⇥ Login / Register</button>
+</nav>
+<button class="logout" onclick="logout()">↪ Logout</button>
+</aside>
+
+<main class="main">
+<header>
+<div>
+<p class="eyebrow">INSURANCE MADE SIMPLE</p>
+<h1 id="pageTitle">Welcome to InsureEasy</h1>
+</div>
+<div class="header-right">
+<span class="status">● System Active</span>
+<div class="avatar">IE</div>
+</div>
+</header>
+
+<section id="content"></section>
+<footer>© 2026 InsureEasy. Smart Insurance Management Platform.</footer>
+</main>
+</div>
+
+<script>
+let currentUser=JSON.parse(localStorage.getItem("ie_user")||"null");
+let agents=JSON.parse(localStorage.getItem("ie_agents")||"[]");
+let customers=JSON.parse(localStorage.getItem("ie_customers")||"[]");
+let policies=JSON.parse(localStorage.getItem("ie_policies")||"[]");
+let purchases=JSON.parse(localStorage.getItem("ie_purchases")||"[]");
+let claims=JSON.parse(localStorage.getItem("ie_claims")||"[]");
+let payments=JSON.parse(localStorage.getItem("ie_payments")||"[]");
+let reminders=JSON.parse(localStorage.getItem("ie_reminders")||"[]");
+
+if(!policies.length){
+policies=[
+{id:1,name:"Health Secure",type:"Health",premium:5000,coverage:500000,description:"Medical expenses, hospitalisation and emergency coverage."},
+{id:2,name:"Auto Protect",type:"Auto",premium:3500,coverage:300000,description:"Vehicle accident, damage and third-party protection."},
+{id:3,name:"Home Shield",type:"Home",premium:4500,coverage:800000,description:"Protection against fire, theft and property damage."}
+];
+save();
+}
+
+function save(){
+localStorage.setItem("ie_user",JSON.stringify(currentUser));
+localStorage.setItem("ie_agents",JSON.stringify(agents));
+localStorage.setItem("ie_customers",JSON.stringify(customers));
+localStorage.setItem("ie_policies",JSON.stringify(policies));
+localStorage.setItem("ie_purchases",JSON.stringify(purchases));
+localStorage.setItem("ie_claims",JSON.stringify(claims));
+localStorage.setItem("ie_payments",JSON.stringify(payments));
+localStorage.setItem("ie_reminders",JSON.stringify(reminders));
+}
+
+function id(){return Date.now()+Math.floor(Math.random()*1000)}
+function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function isAdmin(){return currentUser?.role==="Admin"}
+function isAgent(){return currentUser?.role==="Agent"}
+function isUser(){return currentUser?.role==="User"}
+
+function updateProfile(){
+document.getElementById("sideName").textContent=currentUser?.name||"Guest User";
+document.getElementById("sideRole").textContent=currentUser?.role||"Welcome";
+}
+
+function showPage(page){
+let titles={home:"Dashboard",login:"Login & Registration",policies:"Insurance Policies",compare:"Compare Insurance Policies",customers:"Customer Management",myPolicies:"My Policies",payments:"Premium Payments",claims:"Insurance Claims",agents:"Agent Management",reminders:"SMS Reminders"};
+document.getElementById("pageTitle").textContent=titles[page];
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+let btn=[...document.querySelectorAll("nav button")].find(b=>b.getAttribute("onclick")?.includes("'"+page+"'"));
+if(btn)btn.classList.add("active");
+let c=document.getElementById("content");
+if(page==="home")dashboard();
+if(page==="login")loginPage();
+if(page==="policies")policyPage();
+if(page==="compare")comparePage();
+if(page==="customers")customerPage();
+if(page==="myPolicies")myPolicyPage();
+if(page==="payments")paymentPage();
+if(page==="claims")claimPage();
+if(page==="agents")agentPage();
+if(page==="reminders")reminderPage();
+}
+
+function dashboard(){
+updateProfile();
+let vp=isAdmin()?purchases:purchases.filter(p=>p.owner===currentUser?.name||(isAgent()&&p.agent===currentUser.name));
+let vc=isAdmin()?customers:customers.filter(c=>c.agent===currentUser?.name);
+document.getElementById("content").innerHTML=`
+<div class="notice">Welcome to InsureEasy! Manage insurance policies, customers, premium payments and claims through one simple platform. ${currentUser?"Logged in as "+safe(currentUser.role):"Please login to access account features."}</div>
+<div class="grid">
+<div class="card"><div class="stat-icon">▤</div><div class="stat-label">Available Policies</div><div class="stat-number">${policies.length}</div></div>
+<div class="card"><div class="stat-icon">♙</div><div class="stat-label">Customers</div><div class="stat-number">${vc.length}</div></div>
+<div class="card"><div class="stat-icon">▣</div><div class="stat-label">Policy Purchases</div><div class="stat-number">${vp.length}</div></div>
+<div class="card"><div class="stat-icon">◈</div><div class="stat-label">Claims Submitted</div><div class="stat-number">${claims.length}</div></div>
+</div>
+<div class="panel"><h2>Explore Insurance Categories</h2><div class="policy-grid">
+<div class="policy-card"><div class="policy-icon">♡</div><h3>Health Insurance</h3><p>Medical and hospital expense protection.</p></div>
+<div class="policy-card"><div class="policy-icon">🚗</div><h3>Auto Insurance</h3><p>Vehicle and accident protection.</p></div>
+<div class="policy-card"><div class="policy-icon">⌂</div><h3>Home Insurance</h3><p>Property and household protection.</p></div>
+</div></div>
+<div class="panel"><h2>Quick Actions</h2><div class="actions">
+<button class="btn" onclick="showPage('policies')">Explore Policies</button>
+<button class="btn secondary" onclick="showPage('compare')">Compare Plans</button>
+<button class="btn secondary" onclick="showPage('login')">Login / Register</button>
+</div></div>`;
+}
+
+function loginPage(){
+document.getElementById("content").innerHTML=`
+<div class="panel"><h2>Login to Your Account</h2>
+<form onsubmit="login(event)">
+<div class="field full"><label>Email Address</label><input type="email" id="email" required></div>
+<div class="field full"><label>Password</label><input type="password" id="password" required></div>
+<div class="field full"><button class="btn">Login</button></div>
+</form></div>
+<div class="panel"><h2>Create New Account</h2>
+<form onsubmit="register(event)">
+<div class="field"><label>Full Name</label><input id="regName" required></div>
+<div class="field"><label>Email</label><input id="regEmail" type="email" required></div>
+<div class="field"><label>Phone Number</label><input id="regPhone" required></div>
+<div class="field"><label>Password</label><input id="regPassword" type="password" required minlength="4"></div>
+<div class="field full"><label>Account Type</label><select id="regRole"><option value="User">Customer</option><option value="Agent">Agent</option></select></div>
+<div class="field full"><button class="btn">Register Account</button></div>
+</form></div>
+<div class="notice">Demo Admin Login: admin@insureeasy.com | Password: admin123</div>`;
+}
+
+function login(e){
+e.preventDefault();
+let email=document.getElementById("email").value.trim().toLowerCase();
+let password=document.getElementById("password").value;
+let account=null;
+if(email==="admin@insureeasy.com"&&password==="admin123")account={name:"Administrator",email,role:"Admin"};
+else{
+account=agents.find(a=>a.email.toLowerCase()===email&&a.password===password&&a.approved);
+if(account)account={...account,role:"Agent"};
+if(!account){
+account=customers.find(c=>c.email.toLowerCase()===email&&c.password===password);
+if(account)account={...account,role:"User"};
+}
+}
+if(!account){
+alert(agents.some(a=>a.email.toLowerCase()===email)?"Agent account is awaiting admin approval.":"Invalid login details.");
+return;
+}
+currentUser={name:account.name,email:account.email,role:account.role};
+save();updateProfile();showPage("home");alert("Login successful!");
+}
+
+function register(e){
+e.preventDefault();
+let name=document.getElementById("regName").value.trim();
+let email=document.getElementById("regEmail").value.trim().toLowerCase();
+let phone=document.getElementById("regPhone").value;
+let password=document.getElementById("regPassword").value;
+let role=document.getElementById("regRole").value;
+if(customers.some(c=>c.email.toLowerCase()===email)||agents.some(a=>a.email.toLowerCase()===email)){alert("Email already registered.");return;}
+if(role==="Agent"){
+agents.push({id:id(),name,email,phone,password,approved:false});
+alert("Agent registration submitted. Admin approval is required.");
+}else{
+customers.push({id:id(),name,email,phone,password,agent:isAgent()?currentUser.name:"Direct"});
+alert("Customer registration successful. You can now login.");
+}
+save();loginPage();
+}
+
+function policyPage(){
+document.getElementById("content").innerHTML=`
+${isAdmin()||isAgent()?`<div class="panel"><h2>Add Insurance Policy</h2><form onsubmit="addPolicy(event)">
+<div class="field"><label>Policy Name</label><input id="pName" required></div>
+<div class="field"><label>Category</label><select id="pType"><option>Health</option><option>Auto</option><option>Home</option></select></div>
+<div class="field"><label>Annual Premium (₹)</label><input id="pPremium" type="number" min="1" required></div>
+<div class="field"><label>Coverage Amount (₹)</label><input id="pCoverage" type="number" min="1" required></div>
+<div class="field full"><label>Description</label><textarea id="pDescription" required></textarea></div>
+<div class="field full"><button class="btn">Add Policy</button></div></form></div>`:""}
+<div class="policy-grid">${policies.map(p=>`
+<div class="policy-card"><div class="policy-icon">${p.type==="Health"?"♡":p.type==="Auto"?"🚗":"⌂"}</div>
+<h3>${safe(p.name)}</h3><span class="tag">${safe(p.type)}</span>
+<p>${safe(p.description)}</p><div class="price">${money(p.premium)} <small>/ year</small></div>
+<p>Coverage: ${money(p.coverage)}</p><br>
+<button class="btn" onclick="buyPolicy(${p.id})">Apply Now</button>
+${isAdmin()?` <button class="btn danger" onclick="deletePolicy(${p.id})">Delete</button>`:""}
+</div>`).join("")}</div>`;
+}
+
+function addPolicy(e){
+e.preventDefault();
+policies.push({id:id(),name:document.getElementById("pName").value,type:document.getElementById("pType").value,premium:Number(document.getElementById("pPremium").value),coverage:Number(document.getElementById("pCoverage").value),description:document.getElementById("pDescription").value});
+save();policyPage();alert("Policy added successfully.");
+}
+
+function deletePolicy(pid){
+if(!isAdmin()||!confirm("Delete this policy?"))return;
+policies=policies.filter(p=>p.id!==pid);save();policyPage();
+}
+
+function buyPolicy(pid){
+if(!currentUser||isAdmin()){alert("Please login as a customer or agent.");showPage("login");return;}
+let p=policies.find(x=>x.id===pid);
+let customer=currentUser.name;
+if(isAgent()){customer=prompt("Enter customer name:");if(!customer)return;}
+if(!confirm("Apply for "+p.name+" with annual premium "+money(p.premium)+"?"))return;
+purchases.push({id:id(),policyId:p.id,policy:p.name,customer,owner:currentUser.name,agent:isAgent()?currentUser.name:"Direct",premium:p.premium,status:"Active",paid:false,date:new Date().toLocaleDateString()});
+save();alert("Policy application submitted successfully.");showPage("myPolicies");
+}
+
+function comparePage(){
+document.getElementById("content").innerHTML=`<div class="panel"><h2>Compare Insurance Plans</h2>
+<p>Select a category to compare available plans.</p><br>
+<div class="field"><label>Insurance Category</label><select id="compareType" onchange="renderComparison()"><option>Health</option><option>Auto</option><option>Home</option></select></div>
+<div id="comparison"></div></div>`;
+renderComparison();
+}
+
+function renderComparison(){
+let type=document.getElementById("compareType").value;
+let list=policies.filter(p=>p.type===type);
+document.getElementById("comparison").innerHTML=list.length?`
+<table><tr><th>Policy</th><th>Annual Premium</th><th>Coverage</th><th>Action</th></tr>
+${list.map(p=>`<tr><td>${safe(p.name)}</td><td>${money(p.premium)}</td><td>${money(p.coverage)}</td><td><button class="btn" onclick="buyPolicy(${p.id})">Apply</button></td></tr>`).join("")}</table>`:`<div class="empty">No policies available.</div>`;
+}
+
+function customerPage(){
+if(!isAdmin()&&!isAgent()){
+document.getElementById("content").innerHTML='<div class="panel"><h2>Access Restricted</h2><p>Only Admin and Agents can manage customers.</p></div>';return;
+}
+let list=isAdmin()?customers:customers.filter(c=>c.agent===currentUser.name);
+document.getElementById("content").innerHTML=`
+${isAgent()?`<div class="panel"><h2>Create Customer</h2><form onsubmit="addCustomer(event)">
+<div class="field"><label>Customer Name</label><input id="cName" required></div>
+<div class="field"><label>Email</label><input id="cEmail" type="email" required></div>
+<div class="field"><label>Phone</label><input id="cPhone" required></div>
+<div class="field"><label>Password</label><input id="cPassword" required></div>
+<div class="field full"><button class="btn">Add Customer</button></div></form></div>`:""}
+<div class="panel"><h2>Customer Details</h2><table>
+<tr><th>Name</th><th>Email</th><th>Phone</th><th>Agent</th></tr>
+${list.map(c=>`<tr><td>${safe(c.name)}</td><td>${safe(c.email)}</td><td>${safe(c.phone)}</td><td>${safe(c.agent)}</td></tr>`).join("")}
+</table>${list.length?"":'<div class="empty">No customers registered yet.</div>'}</div>`;
+}
+
+function addCustomer(e){
+e.preventDefault();
+let email=document.getElementById("cEmail").value.trim().toLowerCase();
+if(customers.some(c=>c.email.toLowerCase()===email)||agents.some(a=>a.email.toLowerCase()===email)){alert("Email already exists.");return;}
+customers.push({id:id(),name:document.getElementById("cName").value,email,phone:document.getElementById("cPhone").value,password:document.getElementById("cPassword").value,agent:currentUser.name});
+save();customerPage();alert("Customer created successfully.");
+}
+
+function myPolicyPage(){
+let list=purchases.filter(p=>isAdmin()||p.owner===currentUser?.name||(isAgent()&&p.agent===currentUser.name));
+document.getElementById("content").innerHTML=`<div class="panel"><h2>Policy Management</h2>
+<table><tr><th>Policy</th><th>Customer</th><th>Premium</th><th>Status</th><th>Payment</th></tr>
+${list.map(p=>`<tr><td>${safe(p.policy)}</td><td>${safe(p.customer)}</td><td>${money(p.premium)}</td><td><span class="tag">${safe(p.status)}</span></td><td>${p.paid?'<span class="tag">Paid</span>':'<span class="tag pending">Due</span>'}</td></tr>`).join("")}
+</table>${list.length?"":'<div class="empty">No policies purchased yet.</div>'}</div>`;
+}
+
+function paymentPage(){
+let list=purchases.filter(p=>isAdmin()||p.owner===currentUser?.name||(isAgent()&&p.agent===currentUser.name));
+document.getElementById("content").innerHTML=`<div class="panel"><h2>Premium Payment Management</h2>
+<table><tr><th>Policy</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+${list.map(p=>`<tr><td>${safe(p.policy)}</td><td>${safe(p.customer)}</td><td>${money(p.premium)}</td><td>${p.paid?'<span class="tag">Paid</span>':'<span class="tag pending">Pending</span>'}</td><td>${p.paid?"Completed":`<button class="btn" onclick="pay(${p.id})">Pay Now</button>`}</td></tr>`).join("")}</table>
+${list.length?"":'<div class="empty">No payments available.</div>'}</div>
+<div class="notice">Demo payment simulation only. No real money is transferred.</div>`;
+}
+
+function pay(pid){
+let p=purchases.find(x=>x.id===pid);
+if(!p||p.paid)return;
+if(!confirm("Confirm demo payment of "+money(p.premium)+"?"))return;
+p.paid=true;payments.push({id:id(),policy:p.policy,customer:p.customer,amount:p.premium,date:new Date().toLocaleDateString()});
+save();alert("Demo payment successful!");paymentPage();
+}
+
+function claimPage(){
+let list=claims.filter(c=>isAdmin()||c.owner===currentUser?.name||(isAgent()&&c.agent===currentUser.name));
+document.getElementById("content").innerHTML=`
+${currentUser&&currentUser.role!=="Admin"?`<div class="panel"><h2>Submit Insurance Claim</h2>
+<form onsubmit="submitClaim(event)">
+<div class="field full"><label>Policy Name</label><select id="claimPolicy">
+${purchases.filter(p=>p.owner===currentUser.name||(isAgent()&&p.agent===currentUser.name)).map(p=>`<option>${safe(p.policy)}</option>`).join("")}</select></div>
+<div class="field"><label>Claim Amount (₹)</label><input type="number" id="claimAmount" min="1" required></div>
+<div class="field"><label>Reason</label><input id="claimReason" required></div>
+<div class="field full"><button class="btn">Submit Claim</button></div></form></div>`:""}
+<div class="panel"><h2>Claim Records</h2><table>
+<tr><th>Policy</th><th>Customer</th><th>Amount</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+${list.map(c=>`<tr><td>${safe(c.policy)}</td><td>${safe(c.customer)}</td><td>${money(c.amount)}</td><td>${safe(c.reason)}</td><td><span class="tag ${c.status==="Pending"?"pending":""}">${safe(c.status)}</span></td>
+<td>${isAdmin()&&c.status==="Pending"?`<button class="btn" onclick="updateClaim(${c.id},'Approved')">Approve</button> <button class="btn danger" onclick="updateClaim(${c.id},'Rejected')">Reject</button>`:"-"}</td></tr>`).join("")}</table>
+${list.length?"":'<div class="empty">No claims submitted.</div>'}</div>`;
+}
+
+function submitClaim(e){
+e.preventDefault();
+claims.push({id:id(),policy:document.getElementById("claimPolicy").value,customer:currentUser.name,owner:currentUser.name,agent:isAgent()?currentUser.name:"Direct",amount:Number(document.getElementById("claimAmount").value),reason:document.getElementById("claimReason").value,status:"Pending"});
+save();alert("Claim submitted successfully.");claimPage();
+}
+
+function updateClaim(cid,status){
+if(!isAdmin())return;
+let c=claims.find(x=>x.id===cid);if(c)c.status=status;
+save();claimPage();
+}
+
+function agentPage(){
+if(!isAdmin()){
+document.getElementById("content").innerHTML='<div class="panel"><h2>Access Restricted</h2><p>Only Admin can approve and manage agents.</p></div>';return;
+}
+document.getElementById("content").innerHTML=`<div class="panel"><h2>Agent Management & Approval</h2>
+<table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr>
+${agents.map(a=>`<tr><td>${safe(a.name)}</td><td>${safe(a.email)}</td><td>${safe(a.phone)}</td><td><span class="tag ${a.approved?"":"pending"}">${a.approved?"Approved":"Pending"}</span></td><td>${a.approved?"Approved":`<button class="btn" onclick="approveAgent(${a.id})">Approve</button>`}</td></tr>`).join("")}</table>
+${agents.length?"":'<div class="empty">No agents registered.</div>'}</div>`;
+}
+
+function approveAgent(aid){
+if(!isAdmin())return;
+let a=agents.find(x=>x.id===aid);if(a)a.approved=true;
+save();agentPage();alert("Agent approved successfully.");
+}
+
+function reminderPage(){
+let list=reminders.filter(r=>isAdmin()||r.owner===currentUser?.name||(isAgent()&&r.agent===currentUser.name));
+document.getElementById("content").innerHTML=`
+<div class="panel"><h2>SMS Renewal Reminder System</h2>
+<p>Agents can create SMS reminder records for customers before premium due dates.</p><br>
+${isAgent()||isAdmin()?`<form onsubmit="sendReminder(event)">
+<div class="field"><label>Customer Name</label><input id="rName" required></div>
+<div class="field"><label>Phone Number</label><input id="rPhone" required></div>
+<div class="field"><label>Policy Name</label><input id="rPolicy" required></div>
+<div class="field"><label>Due Date</label><input type="date" id="rDate" required></div>
+<div class="field full"><button class="btn">Create SMS Alert</button></div></form>`:"<p>Login as an Agent to create reminders.</p>"}
+</div>
+<div class="panel"><h2>Reminder Records</h2><table><tr><th>Customer</th><th>Phone</th><th>Policy</th><th>Due Date</th><th>Message</th></tr>
+${list.map(r=>`<tr><td>${safe(r.name)}</td><td>${safe(r.phone)}</td><td>${safe(r.policy)}</td><td>${safe(r.date)}</td><td><span class="tag">Created</span></td></tr>`).join("")}</table>
+${list.length?"":'<div class="empty">No reminders created.</div>'}</div>`;
+}
+
+function sendReminder(e){
+e.preventDefault();
+let r={id:id(),name:document.getElementById("rName").value,phone:document.getElementById("rPhone").value,policy:document.getElementById("rPolicy").value,date:document.getElementById("rDate").value,owner:currentUser.name,agent:isAgent()?currentUser.name:"Admin"};
+reminders.push(r);save();
+alert("SMS reminder record created.\n\nDear "+r.name+", your "+r.policy+" insurance premium is due on "+r.date+". Please make your payment on time. - InsureEasy\n\nActual SMS delivery requires an SMS gateway.");
+reminderPage();
+}
+
+function logout(){
+currentUser=null;save();updateProfile();showPage("home");alert("You have logged out.");
+}
+
+updateProfile();
+showPage("home");
+</script>
+</body>
+</html>

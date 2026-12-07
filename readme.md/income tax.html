@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Tax Calculation System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4ff;color:#222}
+header{background:linear-gradient(120deg,#3925a5,#7955e8,#d34eaa);color:white;text-align:center;padding:28px 15px}
+header h1{margin:0;font-size:30px}
+header p{margin:10px 0 0}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:15px;margin-bottom:20px;box-shadow:0 5px 18px #00000012}
+h2{color:#5236b5;margin-top:0}
+h3{color:#5236b5}
+input,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button{border:0;padding:12px 19px;border-radius:8px;background:#6545cf;color:white;font-size:15px;cursor:pointer;margin:5px}
+button:hover{background:#4226a8}
+.secondary{background:#e9e4ff;color:#4226a8}
+.danger{background:#d94355}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.result{background:#f1edff;border-left:5px solid #6847d5;padding:15px;border-radius:8px;margin:10px 0}
+.result strong{color:#4226a8}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:11px;border:1px solid #ddd;text-align:left}
+th{background:#eee9ff}
+.small{font-size:13px;color:#666}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Income Tax Calculation System</h1>
+<p>Calculate Your Income Tax Easily and Download Your Tax Report</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="card">
+<h2>Welcome</h2>
+<p>Select your login type to continue.</p>
+<button onclick="showLogin('employee')">Employee Login</button>
+<button onclick="showLogin('admin')">Admin Login</button>
+
+<div id="employeeLogin" class="hidden">
+<h3>Employee Login</h3>
+<label>Email Address</label>
+<input id="empEmail" type="email" placeholder="Enter employee email">
+<label>Password</label>
+<input id="empPassword" type="password" placeholder="Enter password">
+<button onclick="employeeLogin()">Login</button>
+<button class="secondary" onclick="socialLogin()">Continue with Google</button>
+<p class="small">Demo employee login: employee@gmail.com / emp123</p>
+</div>
+
+<div id="adminLogin" class="hidden">
+<h3>Admin Login</h3>
+<label>Admin Email</label>
+<input id="adminEmail" type="email" placeholder="Enter admin email">
+<label>Password</label>
+<input id="adminPassword" type="password" placeholder="Enter password">
+<button onclick="adminLogin()">Login as Admin</button>
+<p class="small">Demo admin login: admin@gmail.com / admin123</p>
+</div>
+</section>
+
+<!-- EMPLOYEE DASHBOARD -->
+<section id="employeePage" class="hidden">
+<div class="card">
+<h2>Employee Dashboard</h2>
+<p>Enter your financial details to calculate your annual income tax.</p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Employee Financial Details</h2>
+<div class="grid">
+<div>
+<label>Employee Name</label>
+<input id="empName" placeholder="Enter your name">
+</div>
+<div>
+<label>Annual Salary / Gross Pay (Monthly ₹)</label>
+<input id="salary" type="number" min="0" placeholder="Example: 50000">
+</div>
+<div>
+<label>House Rent Allowance (Monthly ₹)</label>
+<input id="hra" type="number" min="0" placeholder="Example: 10000">
+</div>
+<div>
+<label>Annual Bonus (₹)</label>
+<input id="bonus" type="number" min="0" placeholder="Example: 30000">
+</div>
+<div>
+<label>Other Taxable Income (Annual ₹)</label>
+<input id="otherIncome" type="number" min="0" placeholder="Example: 10000">
+</div>
+<div>
+<label>Pension Contribution (Monthly ₹)</label>
+<input id="pension" type="number" min="0" placeholder="Example: 5000">
+</div>
+<div>
+<label>Health Insurance (Monthly ₹)</label>
+<input id="health" type="number" min="0" placeholder="Example: 1000">
+</div>
+</div>
+<button onclick="calculateTax()">Calculate Income Tax</button>
+<button class="secondary" onclick="clearForm()">Clear Details</button>
+</div>
+
+<div id="resultSection" class="card hidden">
+<h2>Income Tax Calculation Result</h2>
+<div class="grid">
+<div class="result"><strong>Annual Gross Income</strong><h3 id="grossResult">₹0</h3></div>
+<div class="result"><strong>Total Deductions</strong><h3 id="deductionResult">₹0</h3></div>
+<div class="result"><strong>Net Taxable Income</strong><h3 id="taxableResult">₹0</h3></div>
+<div class="result"><strong>Total Tax Liability</strong><h3 id="taxResult">₹0</h3></div>
+<div class="result"><strong>Net Income After Tax</strong><h3 id="netResult">₹0</h3></div>
+</div>
+
+<h3>Detailed Breakdown</h3>
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Annual Salary</td><td id="rSalary"></td></tr>
+<tr><td>Annual Bonus</td><td id="rBonus"></td></tr>
+<tr><td>Other Taxable Income</td><td id="rOther"></td></tr>
+<tr><td>Annual HRA Deduction</td><td id="rHra"></td></tr>
+<tr><td>Standard Deduction</td><td id="rStandard"></td></tr>
+<tr><td>Pension Deduction</td><td id="rPension"></td></tr>
+<tr><td>Health Insurance Deduction</td><td id="rHealth"></td></tr>
+<tr><td>Net Taxable Income</td><td id="rTaxable"></td></tr>
+<tr><td>Income Tax</td><td id="rTax"></td></tr>
+<tr><td>Net Income After Tax</td><td id="rNet"></td></tr>
+</table>
+
+<h3>Tax-Saving Tips</h3>
+<ul id="tips"></ul>
+<button onclick="downloadReport()">Download Tax Summary</button>
+</div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminPage" class="hidden">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Manage tax rules and employee calculation settings.</p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Update Tax Calculation Norms</h2>
+<p class="small">The admin can modify the deduction limits and tax slab values used by the calculator.</p>
+
+<div class="grid">
+<div>
+<label>Standard Deduction (₹)</label>
+<input id="standardDeduction" type="number" min="0">
+</div>
+<div>
+<label>Maximum Pension Deduction (₹)</label>
+<input id="pensionLimit" type="number" min="0">
+</div>
+<div>
+<label>Tax-Free Income Limit (₹)</label>
+<input id="taxFreeLimit" type="number" min="0">
+</div>
+<div>
+<label>First Slab Upper Limit (₹)</label>
+<input id="slabOneLimit" type="number" min="0">
+</div>
+<div>
+<label>First Slab Tax Rate (%)</label>
+<input id="slabOneRate" type="number" min="0" max="100">
+</div>
+<div>
+<label>Second Slab Upper Limit (₹)</label>
+<input id="slabTwoLimit" type="number" min="0">
+</div>
+<div>
+<label>Second Slab Tax Rate (%)</label>
+<input id="slabTwoRate" type="number" min="0" max="100">
+</div>
+<div>
+<label>Third Slab Tax Rate (%)</label>
+<input id="slabThreeRate" type="number" min="0" max="100">
+</div>
+</div>
+<button onclick="saveRules()">Save Tax Rules</button>
+<button class="secondary" onclick="resetRules()">Reset Default Rules</button>
+<p id="ruleMessage"></p>
+</div>
+
+<div class="card">
+<h2>Employee Input Fields</h2>
+<p>Enable or disable the financial details collected from employees.</p>
+<div id="fieldSettings"></div>
+<button onclick="saveFields()">Save Input Field Settings</button>
+</div>
+</section>
+
+</div>
+
+<footer>Income Tax Calculation System | Academic Web Application</footer>
+
+<script>
+const defaultRules = {
+ standard:50000,
+ pensionLimit:150000,
+ taxFreeLimit:500000,
+ slabOneLimit:500000,
+ slabOneRate:5,
+ slabTwoLimit:1000000,
+ slabTwoRate:20,
+ slabThreeRate:30
+};
+
+let rules = JSON.parse(localStorage.getItem("taxRules")) || {...defaultRules};
+
+const defaultFields = {
+ salary:true, hra:true, bonus:true, otherIncome:true,
+ pension:true, health:true
+};
+
+let fields = JSON.parse(localStorage.getItem("taxFields")) || {...defaultFields};
+let lastCalculation = null;
+
+function money(value){
+ return "₹" + Number(value).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+
+function showLogin(type){
+ document.getElementById("employeeLogin").classList.toggle("hidden",type!=="employee");
+ document.getElementById("adminLogin").classList.toggle("hidden",type!=="admin");
+}
+
+function employeeLogin(){
+ const email=document.getElementById("empEmail").value.trim();
+ const password=document.getElementById("empPassword").value;
+
+ if(email==="employee@gmail.com" && password==="emp123"){
+  openEmployee();
+ }else{
+  alert("Invalid employee login details. Use the demo credentials shown.");
+ }
+}
+
+function socialLogin(){
+ // Demonstration only: this does not connect to Google's authentication service.
+ alert("Demo Google login successful.");
+ openEmployee();
+}
+
+function adminLogin(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+
+ if(email==="admin@gmail.com" && password==="admin123"){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.remove("hidden");
+  loadRules();
+  loadFields();
+ }else{
+  alert("Invalid admin login details.");
+ }
+}
+
+function openEmployee(){
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("employeePage").classList.remove("hidden");
+ applyFields();
+}
+
+function logout(){
+ document.getElementById("employeePage").classList.add("hidden");
+ document.getElementById("adminPage").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+ document.getElementById("employeeLogin").classList.add("hidden");
+ document.getElementById("adminLogin").classList.add("hidden");
+}
+
+function loadRules(){
+ document.getElementById("standardDeduction").value=rules.standard;
+ document.getElementById("pensionLimit").value=rules.pensionLimit;
+ document.getElementById("taxFreeLimit").value=rules.taxFreeLimit;
+ document.getElementById("slabOneLimit").value=rules.slabOneLimit;
+ document.getElementById("slabOneRate").value=rules.slabOneRate;
+ document.getElementById("slabTwoLimit").value=rules.slabTwoLimit;
+ document.getElementById("slabTwoRate").value=rules.slabTwoRate;
+ document.getElementById("slabThreeRate").value=rules.slabThreeRate;
+}
+
+function saveRules(){
+ const ids=["standardDeduction","pensionLimit","taxFreeLimit",
+ "slabOneLimit","slabOneRate","slabTwoLimit","slabTwoRate","slabThreeRate"];
+
+ const values=ids.map(id=>Number(document.getElementById(id).value));
+
+ if(values.some(v=>!Number.isFinite(v)||v<0) ||
+    values[3]<=0 || values[5]<=values[3] ||
+    values[4]>100 || values[6]>100 || values[7]>100){
+  alert("Enter valid tax rule values. Slab limits must be in increasing order.");
+  return;
+ }
+
+ rules={
+  standard:values[0],
+  pensionLimit:values[1],
+  taxFreeLimit:values[2],
+  slabOneLimit:values[3],
+  slabOneRate:values[4],
+  slabTwoLimit:values[5],
+  slabTwoRate:values[6],
+  slabThreeRate:values[7]
+ };
+
+ localStorage.setItem("taxRules",JSON.stringify(rules));
+ document.getElementById("ruleMessage").innerText="Tax rules updated successfully.";
+}
+
+function resetRules(){
+ rules={...defaultRules};
+ localStorage.setItem("taxRules",JSON.stringify(rules));
+ loadRules();
+ document.getElementById("ruleMessage").innerText="Default tax rules restored.";
+}
+
+function loadFields(){
+ const names={
+  salary:"Monthly Gross Salary",
+  hra:"Monthly House Rent Allowance",
+  bonus:"Annual Bonus",
+  otherIncome:"Other Taxable Income",
+  pension:"Monthly Pension Contribution",
+  health:"Monthly Health Insurance"
+ };
+
+ let html="";
+ for(const key in names){
+  html+=`<label><input type="checkbox" id="field_${key}" ${fields[key]?"checked":""} style="width:auto;margin-right:8px"> ${names[key]}</label><br>`;
+ }
+ document.getElementById("fieldSettings").innerHTML=html;
+}
+
+function saveFields(){
+ for(const key in fields){
+  fields[key]=document.getElementById("field_"+key).checked;
+ }
+ localStorage.setItem("taxFields",JSON.stringify(fields));
+ applyFields();
+ alert("Employee input fields updated successfully.");
+}
+
+function applyFields(){
+ for(const key in fields){
+  const input=document.getElementById(key);
+  if(input){
+   input.parentElement.style.display=fields[key]?"block":"none";
+   if(!fields[key]) input.value=0;
+  }
+ }
+}
+
+function calculateTax(){
+ const name=document.getElementById("empName").value.trim();
+ if(!name){
+  alert("Please enter employee name.");
+  return;
+ }
+
+ function getValue(id){
+  return Number(document.getElementById(id).value)||0;
+ }
+
+ const salary=getValue("salary")*12;
+ const hra=getValue("hra")*12;
+ const bonus=getValue("bonus");
+ const other=getValue("otherIncome");
+ const pension=Math.min(getValue("pension")*12,rules.pensionLimit);
+ const health=getValue("health")*12;
+
+ const gross=salary+bonus+other;
+ const standard=rules.standard;
+
+ // Net taxable income = annual gross income - applicable deductions.
+ const taxable=Math.max(0,gross-hra-standard-pension-health);
+
+ let tax=0;
+
+ // As specified: income up to ₹5,00,000 is tax-free.
+ // Above ₹5,00,000, tax starts with ₹12,500 plus 20% of the excess.
+ if(taxable<=rules.taxFreeLimit){
+  tax=0;
+ }else if(taxable<=rules.slabTwoLimit){
+  tax=(rules.slabOneLimit*rules.slabOneRate/100)
+      +(taxable-rules.slabOneLimit)*rules.slabTwoRate/100;
+ }else{
+  tax=(rules.slabOneLimit*rules.slabOneRate/100)
+      +(rules.slabTwoLimit-rules.slabOneLimit)*rules.slabTwoRate/100
+      +(taxable-rules.slabTwoLimit)*rules.slabThreeRate/100;
+ }
+
+ tax=Math.max(0,tax);
+ const net=gross-tax;
+
+ lastCalculation={
+  name,salary,hra,bonus,other,pension,health,gross,standard,taxable,tax,net
+ };
+
+ document.getElementById("grossResult").innerText=money(gross);
+ document.getElementById("deductionResult").innerText=money(hra+standard+pension+health);
+ document.getElementById("taxableResult").innerText=money(taxable);
+ document.getElementById("taxResult").innerText=money(tax);
+ document.getElementById("netResult").innerText=money(net);
+
+ const rows={
+  rSalary:salary,rBonus:bonus,rOther:other,rHra:hra,
+  rStandard:standard,rPension:pension,rHealth:health,
+  rTaxable:taxable,rTax:tax,rNet:net
+ };
+
+ for(const id in rows){
+  document.getElementById(id).innerText=money(rows[id]);
+ }
+
+ let suggestions=[];
+ if(pension<rules.pensionLimit) suggestions.push("Review eligible pension contributions, subject to the applicable deduction limit.");
+ if(health===0) suggestions.push("Check whether you have eligible health insurance premiums that can be claimed.");
+ if(hra===0) suggestions.push("If eligible, check whether your house rent allowance can be considered as a deduction.");
+ if(suggestions.length===0) suggestions.push("Your entered deductions have been considered. Verify eligibility and supporting documents before filing.");
+
+ document.getElementById("tips").innerHTML=suggestions.map(t=>`<li>${t}</li>`).join("");
+ document.getElementById("resultSection").classList.remove("hidden");
+ document.getElementById("resultSection").scrollIntoView({behavior:"smooth"});
+}
+
+function clearForm(){
+ ["empName","salary","hra","bonus","otherIncome","pension","health"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("resultSection").classList.add("hidden");
+ lastCalculation=null;
+}
+
+function downloadReport(){
+ if(!lastCalculation){
+  alert("Calculate tax first.");
+  return;
+ }
+
+ const d=lastCalculation;
+ const report=
+`INCOME TAX CALCULATION SUMMARY
+================================
+Employee Name: ${d.name}
+
+ANNUAL INCOME
+Annual Salary: ${money(d.salary)}
+Annual Bonus: ${money(d.bonus)}
+Other Taxable Income: ${money(d.other)}
+Total Gross Income: ${money(d.gross)}
+
+DEDUCTIONS
+Annual HRA: ${money(d.hra)}
+Standard Deduction: ${money(d.standard)}
+Pension Deduction: ${money(d.pension)}
+Health Insurance: ${money(d.health)}
+
+Net Taxable Income: ${money(d.taxable)}
+Total Tax Liability: ${money(d.tax)}
+Net Income After Tax: ${money(d.net)}
+
+Note: This report is based on the tax rules configured in this demonstration application.
+Please verify current government rules and eligibility before filing your tax return.
+`;
+
+ const blob=new Blob([report],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Income_Tax_Summary.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+loadRules();
+</script>
+</body>
+</html>
